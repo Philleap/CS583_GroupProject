@@ -20,6 +20,29 @@ public sealed class PlayerHealthDebug : MonoBehaviour
     {
         _playerHealth = GetComponent<PlayerHealth>();
     }
+    
+    private void OnEnable()
+    {
+        _playerHealth = GetComponent<PlayerHealth>();
+
+        _playerHealth.HealthChanged += OnHealthChanged;
+        _playerHealth.Damaged += OnDamaged;
+        _playerHealth.Healed += OnHealed;
+        _playerHealth.Died += OnPlayerDied;
+    }
+
+    private void OnDisable()
+    {
+        if (_playerHealth == null)
+        {
+            return;
+        }
+
+        _playerHealth.HealthChanged -= OnHealthChanged;
+        _playerHealth.Damaged -= OnDamaged;
+        _playerHealth.Healed -= OnHealed;
+        _playerHealth.Died -= OnPlayerDied;
+    }
 
     private void Update()
     {
@@ -39,6 +62,26 @@ public sealed class PlayerHealthDebug : MonoBehaviour
         {
             _playerHealth.Heal(healAmount);
         }
+    }
+    
+    private void OnHealthChanged(float current, float maximum)
+    {
+        Debug.Log($"[Health Event] {current}/{maximum}");
+    }
+
+    private void OnDamaged(float amount)
+    {
+        Debug.Log($"[Damage Event] {amount} HP lost.");
+    }
+
+    private void OnHealed(float amount)
+    {
+        Debug.Log($"[Healing Event] {amount} HP restored.");
+    }
+
+    private void OnPlayerDied()
+    {
+        Debug.Log("[Death Event] Player died.");
     }
 }
 

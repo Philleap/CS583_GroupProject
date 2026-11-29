@@ -1,9 +1,15 @@
+using System;
 using UnityEngine;
 using UnityEngine.Serialization;
 
 [DisallowMultipleComponent]
 public sealed class PlayerHealth : MonoBehaviour
 {
+    public event Action<float, float> HealthChanged;
+    public event Action<float> Damaged;
+    public event Action<float> Healed;
+    public event Action Died;
+    
     [Header("Health:")]
     [SerializeField, Min(1f)]
     private float maxHealth = 100f;
@@ -40,6 +46,9 @@ public sealed class PlayerHealth : MonoBehaviour
             $"Health: {_currentHealth}/{maxHealth}"
         );
 
+        Damaged?.Invoke(amount);
+        HealthChanged?.Invoke(_currentHealth, maxHealth);
+
         if (IsDead)
         {
             Die();
@@ -61,6 +70,9 @@ public sealed class PlayerHealth : MonoBehaviour
             $"Player healed {amount}. " +
             $"Health: {_currentHealth}/{maxHealth}"
         );
+
+        Healed?.Invoke(amount);
+        HealthChanged?.Invoke(_currentHealth, maxHealth);
     }
     
     private void Die()
@@ -84,5 +96,7 @@ public sealed class PlayerHealth : MonoBehaviour
                 component.enabled = false;
             }
         }
+        
+        Died?.Invoke();
     }
 }
