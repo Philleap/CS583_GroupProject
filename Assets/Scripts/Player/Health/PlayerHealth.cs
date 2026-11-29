@@ -46,6 +46,23 @@ public sealed class PlayerHealth : MonoBehaviour
         }
     }
     
+    public void Heal(float amount)
+    {
+        if (amount <= 0f || float.IsNaN(amount) ||
+            float.IsInfinity(amount) || IsDead ||
+            _currentHealth >= maxHealth)
+        {
+            return;
+        }
+
+        _currentHealth = Mathf.Min(maxHealth, _currentHealth + amount);
+
+        Debug.Log(
+            $"Player healed {amount}. " +
+            $"Health: {_currentHealth}/{maxHealth}"
+        );
+    }
+    
     private void Die()
     {
         Debug.Log("Player has died.");

@@ -769,7 +769,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PlayerHealth
   maxHealth: 100
-  currentHealth: 0
+  _currentHealth: 0
   playerAnimator: {fileID: 1762682266}
   disableOnDeath:
   - {fileID: 1762682261}
@@ -787,6 +787,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PlayerHealthDebug
   damageAmount: 25
+  healAmount: 25
 --- !u!1 &880000000000000001
 GameObject:
   m_ObjectHideFlags: 0

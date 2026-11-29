@@ -11,6 +11,9 @@ public sealed class PlayerHealthDebug : MonoBehaviour
     [SerializeField, Min(0f)]
     private float damageAmount = 25f;
 
+    [SerializeField, Min(0f)]
+    private float healAmount = 25f;
+
     private PlayerHealth _playerHealth;
 
     private void Awake()
@@ -25,10 +28,16 @@ public sealed class PlayerHealthDebug : MonoBehaviour
             return;
         }
 
-        // Press H to simulate taking damage.
+        // H: Simulate damage.
         if (Keyboard.current.hKey.wasPressedThisFrame)
         {
             _playerHealth.TakeDamage(damageAmount);
+        }
+
+        // J: Simulate healing.
+        if (Keyboard.current.jKey.wasPressedThisFrame)
+        {
+            _playerHealth.Heal(healAmount);
         }
     }
 }
