@@ -1,27 +1,28 @@
 using UnityEngine;
+using UnityEngine.Serialization;
 
 [DisallowMultipleComponent]
 public sealed class PlayerHealth : MonoBehaviour
 {
     [Header("Health:")]
     [SerializeField, Min(1f)]
-    private float _maxHealth = 100f;
+    private float maxHealth = 100f;
 
     [SerializeField]
     private float _currentHealth;
     
-    [Header("Death:")]
-    [SerializeField]
-    private Behaviour[] disableOnDeath;
+    [Header("Death")]
+    [SerializeField] private Animator playerAnimator;
+    [SerializeField] private Behaviour[] disableOnDeath;
     
-    public float MaxHealth => _maxHealth;
+    public float MaxHealth => maxHealth;
     public float CurrentHealth => _currentHealth;
 
     public bool IsDead => _currentHealth <= 0f;
 
     private void Awake()
     {
-        _currentHealth = _maxHealth;
+        _currentHealth = maxHealth;
     }
 
     public void TakeDamage(float amount)
@@ -36,7 +37,7 @@ public sealed class PlayerHealth : MonoBehaviour
 
         Debug.Log(
             $"Player took {amount} damage. " +
-            $"Health: {_currentHealth}/{_maxHealth}"
+            $"Health: {_currentHealth}/{maxHealth}"
         );
 
         if (IsDead)
@@ -48,6 +49,16 @@ public sealed class PlayerHealth : MonoBehaviour
     private void Die()
     {
         Debug.Log("Player has died.");
+
+        if (playerAnimator is not null)
+        {
+            playerAnimator.SetFloat("Speed", 0f);
+            playerAnimator.SetFloat("MotionSpeed", 0f);
+
+            playerAnimator.SetBool("Jump", false);
+            playerAnimator.SetBool("FreeFall", false);
+            playerAnimator.SetBool("Grounded", true);
+        }
 
         foreach (Behaviour component in disableOnDeath)
         {
