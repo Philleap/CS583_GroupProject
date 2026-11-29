@@ -35,12 +35,4 @@ public sealed class PlayerHealth : MonoBehaviour
             $"Health: {_currentHealth}/{_maxHealth}"
         );
     }
-    
-#if UNITY_EDITOR
-    [ContextMenu("Test/Take 25 Damage")]
-    private void TestDamage()
-    {
-        TakeDamage(25f);
-    }
-#endif
 }
