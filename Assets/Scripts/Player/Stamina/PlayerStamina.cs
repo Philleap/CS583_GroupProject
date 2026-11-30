@@ -4,7 +4,7 @@ using UnityEngine;
 namespace Omission.Player
 {
     /// <summary>
-    /// Tracks player stamina and restricts sprinting when exhausted.
+    /// Manages stamina consumption, regeneration, and sprint restrictions.
     /// </summary>
     [DisallowMultipleComponent]
     [RequireComponent(typeof(StarterAssetsInputs))]
@@ -20,13 +20,27 @@ namespace Omission.Player
         [SerializeField, Min(0f)]
         private float sprintDrainRate = 20f;
 
+        [Tooltip("Stamina restored per second when regenerating.")]
+        [SerializeField, Min(0f)]
+        private float regenerationRate = 15f;
+
+        [Tooltip("Seconds to wait after sprinting before stamina regenerates.")]
+        [SerializeField, Min(0f)]
+        private float regenerationDelay = 1.5f;
+
+        [Tooltip("Fraction of maximum stamina required to recover from exhaustion.")]
+        [SerializeField, Range(0.01f, 1f)]
+        private float recoveryThreshold = 0.25f;
+
         [Tooltip("Current stamina. Initialized automatically at runtime.")]
         [SerializeField]
         private float _currentStamina;
 
         private StarterAssetsInputs _input;
         private ThirdPersonController _controller;
+
         private float _originalSprintSpeed;
+        private float _regenerationTimer;
         private bool _isExhausted;
 
         /// <summary>
@@ -52,7 +66,7 @@ namespace Omission.Player
             _originalSprintSpeed = _controller.SprintSpeed;
             _currentStamina = maxStamina;
         }
-        
+
         private void OnEnable()
         {
             if (_controller != null && _isExhausted)
@@ -60,7 +74,7 @@ namespace Omission.Player
                 _controller.SprintSpeed = _controller.MoveSpeed;
             }
         }
-
+        
         private void OnDisable()
         {
             if (_controller != null)
@@ -71,31 +85,65 @@ namespace Omission.Player
 
         private void Update()
         {
-            if (_isExhausted ||
-                !_input.sprint ||
-                _input.move.sqrMagnitude <= 0.01f)
+            bool isSprinting =
+                !_isExhausted &&
+                _input.sprint &&
+                _input.move.sqrMagnitude > 0.01f;
+
+            if (isSprinting)
             {
+                _currentStamina = Mathf.Max(
+                    0f,
+                    _currentStamina - sprintDrainRate * Time.deltaTime
+                );
+
+                _regenerationTimer = regenerationDelay;
+
+                if (_currentStamina <= 0f)
+                {
+                    Exhaust();
+                }
+
                 return;
             }
 
-            _currentStamina = Mathf.Max(
-                0f,
-                _currentStamina - sprintDrainRate * Time.deltaTime
-            );
-
-            if (_currentStamina <= 0f)
+            if (_regenerationTimer > 0f)
             {
-                Exhaust();
+                _regenerationTimer -= Time.deltaTime;
+                return;
+            }
+
+            if (_currentStamina < maxStamina)
+            {
+                _currentStamina = Mathf.Min(
+                    maxStamina,
+                    _currentStamina + regenerationRate * Time.deltaTime
+                );
+            }
+
+            if (_isExhausted &&
+                _currentStamina >= maxStamina * recoveryThreshold)
+            {
+                Recover();
             }
         }
 
         /// <summary>
-        /// Prevents further sprinting after stamina reaches zero.
+        /// Restricts sprinting when stamina is depleted.
         /// </summary>
         private void Exhaust()
         {
             _isExhausted = true;
             _controller.SprintSpeed = _controller.MoveSpeed;
+        }
+
+        /// <summary>
+        /// Restores sprinting after sufficient stamina has regenerated.
+        /// </summary>
+        private void Recover()
+        {
+            _isExhausted = false;
+            _controller.SprintSpeed = _originalSprintSpeed;
         }
     }
 }
