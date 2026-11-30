@@ -1,11 +1,13 @@
-using StarterAssets;
 using System;
+using StarterAssets;
 using UnityEngine;
 
 namespace Omission.Player
 {
     /// <summary>
-    /// Manages stamina consumption, regeneration, and sprint restrictions.
+    /// Manages player stamina consumption, regeneration, and exhaustion.
+    /// Restricts sprinting through the existing third-person controller
+    /// without modifying Unity Starter Assets.
     /// </summary>
     [DisallowMultipleComponent]
     [RequireComponent(typeof(StarterAssetsInputs))]
@@ -13,21 +15,25 @@ namespace Omission.Player
     public sealed class PlayerStamina : MonoBehaviour
     {
         /// <summary>
-        /// Raised whenever stamina changes.
-        /// Provides current and maximum stamina.
+        /// Raised whenever the player's stamina changes.
+        /// The first argument is current stamina; the second is maximum stamina.
+        /// Does not fire during initial stamina setup.
         /// </summary>
         public event Action<float, float> StaminaChanged;
 
         /// <summary>
-        /// Raised when stamina reaches zero and sprinting is restricted.
+        /// Raised when stamina reaches zero and sprinting becomes unavailable.
+        /// Fires once per exhaustion cycle.
         /// </summary>
         public event Action Exhausted;
 
         /// <summary>
-        /// Raised when sufficient stamina has regenerated to allow sprinting.
+        /// Raised when stamina reaches the configured recovery threshold
+        /// and sprinting becomes available again.
+        /// Does not require stamina to be fully regenerated.
         /// </summary>
         public event Action Recovered;
-        
+
         [Header("Stamina")]
         [Tooltip("Maximum stamina available to the player.")]
         [SerializeField, Min(1f)]
@@ -55,7 +61,7 @@ namespace Omission.Player
 
         private StarterAssetsInputs _input;
         private ThirdPersonController _controller;
-        
+
         private PlayerHealth _health;
 
         private float _originalSprintSpeed;
@@ -77,6 +83,10 @@ namespace Omission.Player
         /// </summary>
         public bool IsExhausted => _isExhausted;
 
+        /// <summary>
+        /// Initializes component references and starts the player at full stamina.
+        /// Preserves the controller's configured sprint speed for later restoration.
+        /// </summary>
         private void Awake()
         {
             _input = GetComponent<StarterAssetsInputs>();
@@ -87,6 +97,10 @@ namespace Omission.Player
             _currentStamina = maxStamina;
         }
 
+        /// <summary>
+        /// Restores the sprint restriction when the component is re-enabled
+        /// while the player is exhausted.
+        /// </summary>
         private void OnEnable()
         {
             if (_controller != null && _isExhausted)
@@ -94,7 +108,11 @@ namespace Omission.Player
                 _controller.SprintSpeed = _controller.MoveSpeed;
             }
         }
-        
+
+        /// <summary>
+        /// Restores the controller's original sprint speed when this
+        /// component is disabled.
+        /// </summary>
         private void OnDisable()
         {
             if (_controller != null)
@@ -103,13 +121,19 @@ namespace Omission.Player
             }
         }
 
+        /// <summary>
+        /// Updates stamina consumption, regeneration, and exhaustion recovery.
+        /// Stops processing when the player is dead.
+        /// </summary>
         private void Update()
         {
             if (_health != null && _health.IsDead)
             {
                 return;
             }
-            
+
+            // Sprinting requires both sprint input and movement input.
+            // Exhausted players cannot consume additional stamina.
             bool isSprinting =
                 !_isExhausted &&
                 _input.sprint &&
@@ -129,6 +153,7 @@ namespace Omission.Player
                     StaminaChanged?.Invoke(_currentStamina, maxStamina);
                 }
 
+                // Each frame of active sprinting resets the regeneration delay.
                 _regenerationTimer = regenerationDelay;
 
                 if (_currentStamina <= 0f)
@@ -139,6 +164,7 @@ namespace Omission.Player
                 return;
             }
 
+            // Regeneration remains paused until the delay has elapsed.
             if (_regenerationTimer > 0f)
             {
                 _regenerationTimer -= Time.deltaTime;
@@ -160,6 +186,8 @@ namespace Omission.Player
                 }
             }
 
+            // Recovery uses a fraction of maximum stamina rather than
+            // requiring a full refill, preventing rapid sprint toggling.
             if (_isExhausted &&
                 _currentStamina >= maxStamina * recoveryThreshold)
             {
@@ -168,24 +196,28 @@ namespace Omission.Player
         }
 
         /// <summary>
-        /// Restricts sprinting when stamina is depleted.
+        /// Restricts sprinting when stamina is depleted and raises
+        /// the exhaustion event.
         /// </summary>
         private void Exhaust()
         {
             _isExhausted = true;
+
+            // Preserve walking by matching sprint speed to movement speed.
             _controller.SprintSpeed = _controller.MoveSpeed;
-            
+
             Exhausted?.Invoke();
         }
 
         /// <summary>
-        /// Restores sprinting after sufficient stamina has regenerated.
+        /// Restores the controller's original sprint speed and raises
+        /// the recovery event.
         /// </summary>
         private void Recover()
         {
             _isExhausted = false;
             _controller.SprintSpeed = _originalSprintSpeed;
-            
+
             Recovered?.Invoke();
         }
     }
