@@ -4,10 +4,11 @@ using UnityEngine;
 namespace Omission.Player
 {
     /// <summary>
-    /// Tracks player stamina and consumes it while sprinting.
+    /// Tracks player stamina and restricts sprinting when exhausted.
     /// </summary>
     [DisallowMultipleComponent]
     [RequireComponent(typeof(StarterAssetsInputs))]
+    [RequireComponent(typeof(ThirdPersonController))]
     public sealed class PlayerStamina : MonoBehaviour
     {
         [Header("Stamina")]
@@ -24,6 +25,9 @@ namespace Omission.Player
         private float _currentStamina;
 
         private StarterAssetsInputs _input;
+        private ThirdPersonController _controller;
+        private float _originalSprintSpeed;
+        private bool _isExhausted;
 
         /// <summary>
         /// Gets the player's maximum stamina.
@@ -35,15 +39,41 @@ namespace Omission.Player
         /// </summary>
         public float CurrentStamina => _currentStamina;
 
+        /// <summary>
+        /// Gets whether the player is exhausted and unable to sprint.
+        /// </summary>
+        public bool IsExhausted => _isExhausted;
+
         private void Awake()
         {
             _input = GetComponent<StarterAssetsInputs>();
+            _controller = GetComponent<ThirdPersonController>();
+
+            _originalSprintSpeed = _controller.SprintSpeed;
             _currentStamina = maxStamina;
+        }
+        
+        private void OnEnable()
+        {
+            if (_controller != null && _isExhausted)
+            {
+                _controller.SprintSpeed = _controller.MoveSpeed;
+            }
+        }
+
+        private void OnDisable()
+        {
+            if (_controller != null)
+            {
+                _controller.SprintSpeed = _originalSprintSpeed;
+            }
         }
 
         private void Update()
         {
-            if (!_input.sprint || _input.move.sqrMagnitude <= 0.01f)
+            if (_isExhausted ||
+                !_input.sprint ||
+                _input.move.sqrMagnitude <= 0.01f)
             {
                 return;
             }
@@ -52,6 +82,20 @@ namespace Omission.Player
                 0f,
                 _currentStamina - sprintDrainRate * Time.deltaTime
             );
+
+            if (_currentStamina <= 0f)
+            {
+                Exhaust();
+            }
+        }
+
+        /// <summary>
+        /// Prevents further sprinting after stamina reaches zero.
+        /// </summary>
+        private void Exhaust()
+        {
+            _isExhausted = true;
+            _controller.SprintSpeed = _controller.MoveSpeed;
         }
     }
 }
