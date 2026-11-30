@@ -1,4 +1,5 @@
 using StarterAssets;
+using System;
 using UnityEngine;
 
 namespace Omission.Player
@@ -11,6 +12,22 @@ namespace Omission.Player
     [RequireComponent(typeof(ThirdPersonController))]
     public sealed class PlayerStamina : MonoBehaviour
     {
+        /// <summary>
+        /// Raised whenever stamina changes.
+        /// Provides current and maximum stamina.
+        /// </summary>
+        public event Action<float, float> StaminaChanged;
+
+        /// <summary>
+        /// Raised when stamina reaches zero and sprinting is restricted.
+        /// </summary>
+        public event Action Exhausted;
+
+        /// <summary>
+        /// Raised when sufficient stamina has regenerated to allow sprinting.
+        /// </summary>
+        public event Action Recovered;
+        
         [Header("Stamina")]
         [Tooltip("Maximum stamina available to the player.")]
         [SerializeField, Min(1f)]
@@ -38,6 +55,8 @@ namespace Omission.Player
 
         private StarterAssetsInputs _input;
         private ThirdPersonController _controller;
+        
+        private PlayerHealth _health;
 
         private float _originalSprintSpeed;
         private float _regenerationTimer;
@@ -62,6 +81,7 @@ namespace Omission.Player
         {
             _input = GetComponent<StarterAssetsInputs>();
             _controller = GetComponent<ThirdPersonController>();
+            _health = GetComponent<PlayerHealth>();
 
             _originalSprintSpeed = _controller.SprintSpeed;
             _currentStamina = maxStamina;
@@ -85,6 +105,11 @@ namespace Omission.Player
 
         private void Update()
         {
+            if (_health != null && _health.IsDead)
+            {
+                return;
+            }
+            
             bool isSprinting =
                 !_isExhausted &&
                 _input.sprint &&
@@ -92,10 +117,17 @@ namespace Omission.Player
 
             if (isSprinting)
             {
+                float previousStamina = _currentStamina;
+
                 _currentStamina = Mathf.Max(
                     0f,
                     _currentStamina - sprintDrainRate * Time.deltaTime
                 );
+
+                if (_currentStamina != previousStamina)
+                {
+                    StaminaChanged?.Invoke(_currentStamina, maxStamina);
+                }
 
                 _regenerationTimer = regenerationDelay;
 
@@ -115,10 +147,17 @@ namespace Omission.Player
 
             if (_currentStamina < maxStamina)
             {
+                float previousStamina = _currentStamina;
+
                 _currentStamina = Mathf.Min(
                     maxStamina,
                     _currentStamina + regenerationRate * Time.deltaTime
                 );
+
+                if (_currentStamina != previousStamina)
+                {
+                    StaminaChanged?.Invoke(_currentStamina, maxStamina);
+                }
             }
 
             if (_isExhausted &&
@@ -135,6 +174,8 @@ namespace Omission.Player
         {
             _isExhausted = true;
             _controller.SprintSpeed = _controller.MoveSpeed;
+            
+            Exhausted?.Invoke();
         }
 
         /// <summary>
@@ -144,6 +185,8 @@ namespace Omission.Player
         {
             _isExhausted = false;
             _controller.SprintSpeed = _originalSprintSpeed;
+            
+            Recovered?.Invoke();
         }
     }
 }
