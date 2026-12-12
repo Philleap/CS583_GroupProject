@@ -1,3 +1,4 @@
+using Omission.Common;
 using System;
 using UnityEngine;
 
@@ -8,7 +9,7 @@ namespace Omission.Player
     /// Provides events for other gameplay systems to react to health changes.
     /// </summary>
     [DisallowMultipleComponent]
-    public sealed class PlayerHealth : MonoBehaviour
+    public sealed class PlayerHealth : MonoBehaviour, IDamageable
     {
         [Header("Health")]
         [Tooltip("Maximum player health. Current health is initialized to this value.")]
