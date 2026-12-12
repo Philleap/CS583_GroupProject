@@ -77,6 +77,7 @@ namespace Omission.Player
         private bool CanUseCombat()
         {
             return HasWeapon &&
+                   _equippedFirearm.isActiveAndEnabled &&
                    aimCamera is not null &&
                    (_health is null || !_health.IsDead) &&
                    Time.timeScale > 0f &&
