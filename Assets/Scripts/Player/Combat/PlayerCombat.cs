@@ -40,16 +40,44 @@ namespace Omission.Player
 
             _equippedFirearm = startingFirearm;
         }
+        
+        private void OnEnable()
+        {
+            if (_health != null)
+            {
+                _health.Died += HandlePlayerDeath;
+            }
+        }
 
         private void Update()
         {
+            if (_health is not null && _health.IsDead)
+            {
+                _isAiming = false;
+
+                if (HasWeapon)
+                {
+                    _equippedFirearm.CancelReload();
+                }
+
+                return;
+            }
+
             if (!CanUseCombat())
             {
                 _isAiming = false;
                 return;
             }
 
+            Keyboard keyboard = Keyboard.current;
             Mouse mouse = Mouse.current;
+
+            // Reloading does not require the player to aim.
+            if (keyboard != null &&
+                keyboard.rKey.wasPressedThisFrame)
+            {
+                _equippedFirearm.Reload();
+            }
 
             if (mouse == null)
             {
@@ -68,7 +96,17 @@ namespace Omission.Player
 
         private void OnDisable()
         {
+            if (_health != null)
+            {
+                _health.Died -= HandlePlayerDeath;
+            }
+            
             _isAiming = false;
+
+            if (HasWeapon)
+            {
+                _equippedFirearm.CancelReload();
+            }
         }
 
         /// <summary>
@@ -95,6 +133,16 @@ namespace Omission.Player
             );
 
             _equippedFirearm.Fire(ray, transform);
+        }
+        
+        private void HandlePlayerDeath()
+        {
+            _isAiming = false;
+
+            if (HasWeapon)
+            {
+                _equippedFirearm.CancelReload();
+            }
         }
     }
 }

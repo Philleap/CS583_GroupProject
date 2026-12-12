@@ -43,6 +43,12 @@ namespace Omission.Player
         [Tooltip("Minimum time between consecutive shots in seconds.")]
         [SerializeField, Min(0f)]
         private float fireCooldown = 0.35f;
+        
+        [Header("Reloading")]
+
+        [Tooltip("Time required to reload the firearm in seconds.")]
+        [SerializeField, Min(0f)]
+        private float reloadDuration = 3f;
 
         [Header("Runtime State")]
 
@@ -51,6 +57,11 @@ namespace Omission.Player
 
         [SerializeField]
         private int _reserveAmmo;
+        
+        [SerializeField]
+        private bool _isReloading;
+
+        private float _reloadCompletionTime;
 
         private float _nextFireTime;
 
@@ -66,9 +77,21 @@ namespace Omission.Player
         public float FireCooldown => fireCooldown;
 
         public bool IsMagazineEmpty => _currentMagazineAmmo <= 0;
+        
+        public float ReloadDuration => reloadDuration;
+
+        public bool IsReloading => _isReloading;
+
+        public bool CanReload =>
+            isActiveAndEnabled &&
+            !_isReloading &&
+            _currentMagazineAmmo < magazineCapacity &&
+            _reserveAmmo > 0 &&
+            Time.timeScale > 0f;
 
         public bool CanFire =>
             isActiveAndEnabled &&
+            !_isReloading &&
             !IsMagazineEmpty &&
             Time.timeScale > 0f &&
             Time.time >= _nextFireTime;
@@ -82,6 +105,20 @@ namespace Omission.Player
             );
 
             _reserveAmmo = Mathf.Max(0, startingReserveAmmo);
+        }
+        
+        private void Update()
+        {
+            if (_isReloading &&
+                Time.time >= _reloadCompletionTime)
+            {
+                CompleteReload();
+            }
+        }
+
+        private void OnDisable()
+        {
+            CancelReload();
         }
 
         /// <summary>
@@ -159,6 +196,70 @@ namespace Omission.Player
             );
 
             Debug.Log("Firearm missed.");
+        }
+        
+        /// <summary>
+        /// Begins reloading if the magazine has available space
+        /// and reserve ammunition is available.
+        /// </summary>
+        public void Reload()
+        {
+            if (!CanReload)
+            {
+                return;
+            }
+
+            _isReloading = true;
+            _reloadCompletionTime = Time.time + reloadDuration;
+
+            Debug.Log($"Reloading firearm ({reloadDuration}s).");
+
+            if (reloadDuration <= 0f)
+            {
+                CompleteReload();
+            }
+        }
+        
+        /// <summary>
+        /// Transfers available reserve ammunition into the magazine
+        /// without exceeding its configured capacity.
+        /// </summary>
+        private void CompleteReload()
+        {
+            int missingAmmo = magazineCapacity - _currentMagazineAmmo;
+
+            int ammoToLoad = Mathf.Min(
+                missingAmmo,
+                _reserveAmmo
+            );
+
+            _currentMagazineAmmo += ammoToLoad;
+            _reserveAmmo -= ammoToLoad;
+
+            _isReloading = false;
+            _reloadCompletionTime = 0f;
+
+            Debug.Log(
+                $"Reload complete. " +
+                $"Ammo: {_currentMagazineAmmo}/{magazineCapacity} " +
+                $"| Reserve: {_reserveAmmo}"
+            );
+        }
+        
+        /// <summary>
+        /// Cancels an active reload without transferring ammunition.
+        /// </summary>
+        public void CancelReload()
+        {
+            if (!_isReloading)
+            {
+                return;
+            }
+
+            _isReloading = false;
+            _reloadCompletionTime = 0f;
+
+            Debug.Log("Reload cancelled.");
         }
     }
 }
