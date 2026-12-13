@@ -16,6 +16,9 @@ namespace Omission.Player
 
         [SerializeField]
         private string combatLayerName = "Combat";
+        
+        [SerializeField]
+        private string recoilLayerName = "Recoil";
 
         [Tooltip("Smoothing time for vertical aiming animations.")]
         [SerializeField, Min(0f)]
@@ -66,6 +69,7 @@ namespace Omission.Player
         private PlayerHealth _health;
 
         private int _combatLayerIndex;
+        private int _recoilLayerIndex;
         private float _targetLayerWeight;
 
         private void Awake()
@@ -77,6 +81,17 @@ namespace Omission.Player
 
             _combatLayerIndex =
                 _animator.GetLayerIndex(combatLayerName);
+            
+            _recoilLayerIndex =
+                _animator.GetLayerIndex(recoilLayerName);
+
+            if (_recoilLayerIndex < 0)
+            {
+                Debug.LogWarning(
+                    $"Animator layer '{recoilLayerName}' not found.",
+                    this
+                );
+            }
 
             if (_combatLayerIndex < 0)
             {
@@ -130,7 +145,7 @@ namespace Omission.Player
                 _animator.SetLayerWeight(_combatLayerIndex, 0f);
                 _animator.SetBool(IsAimingHash, false);
                 _animator.SetFloat(AimPitchHash, 0f);
-                _animator.ResetTrigger(FireHash);
+                CancelRecoil();
                 _animator.SetBool(IsReloadingHash, false);
             }
         }
@@ -177,7 +192,7 @@ namespace Omission.Player
             UpdateFireAnimationSpeed();
             UpdateReloadAnimationSpeed();
 
-            _animator.ResetTrigger(FireHash);
+            CancelRecoil();
 
             bool isDead = _health != null && _health.IsDead;
 
@@ -214,6 +229,14 @@ namespace Omission.Player
 
             UpdateFireAnimationSpeed();
 
+            if (_recoilLayerIndex >= 0)
+            {
+                _animator.SetLayerWeight(
+                    _recoilLayerIndex,
+                    1f
+                );
+            }
+
             _animator.SetTrigger(FireHash);
         }
         
@@ -237,7 +260,7 @@ namespace Omission.Player
             UpdateReloadAnimationSpeed();
 
             // Prevent a pending firing trigger from playing after reload.
-            _animator.ResetTrigger(FireHash);
+            CancelRecoil();
 
             _animator.SetBool(IsReloadingHash, true);
         }
@@ -257,8 +280,32 @@ namespace Omission.Player
             _animator.SetBool(IsAimingHash, false);
             _animator.SetFloat(AimPitchHash, 0f);
             _animator.SetLayerWeight(_combatLayerIndex, 0f);
-            _animator.ResetTrigger(FireHash);
+            CancelRecoil();
             _animator.SetBool(IsReloadingHash, false);
+        }
+        
+        /// <summary>
+        /// Cancels pending and active additive recoil.
+        /// </summary>
+        private void CancelRecoil()
+        {
+            _animator.ResetTrigger(FireHash);
+
+            if (_recoilLayerIndex < 0)
+            {
+                return;
+            }
+
+            _animator.SetLayerWeight(
+                _recoilLayerIndex,
+                0f
+            );
+
+            _animator.Play(
+                "Recoil.Idle",
+                _recoilLayerIndex,
+                0f
+            );
         }
 
         private void UpdateLayerWeight()

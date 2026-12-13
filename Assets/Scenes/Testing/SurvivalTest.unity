@@ -1814,9 +1814,10 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Omission.Player.PlayerCombatAnimation
   combatLayerName: Combat
+  recoilLayerName: Recoil
   aimPitchDampTime: 0.08
   layerBlendSpeed: 8
-  firingClip: {fileID: 2564068224262579217, guid: 967c4e2deb3e71c26866e7d0f89b0c44, type: 3}
+  firingClip: {fileID: 2564068224262579217, guid: 42e02361bf099e64a85877a08941ebe7, type: 3}
   fireTransitionAllowance: 0.1
   reloadClip: {fileID: -4628965742493065687, guid: 967c4e2deb3e71c26866e7d0f89b0c44, type: 3}
 --- !u!114 &1762682293
