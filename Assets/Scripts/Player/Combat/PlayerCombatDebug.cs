@@ -12,7 +12,7 @@ namespace Omission.Player
     {
 #if UNITY_EDITOR
         [SerializeField]
-        private Firearm testFirearm;
+        private Firearm testWeaponPrefab;
 
         [SerializeField, Min(1)]
         private int testAmmoAmount = 8;
@@ -35,13 +35,21 @@ namespace Omission.Player
 
             if (keyboard.uKey.wasPressedThisFrame)
             {
-                _combat.UnequipWeapon();
+                Firearm previousWeapon =
+                    _combat.UnequipWeapon();
+
+                if (previousWeapon != null)
+                {
+                    Destroy(previousWeapon.gameObject);
+                }
             }
 
             if (keyboard.iKey.wasPressedThisFrame)
             {
                 bool equipped =
-                    _combat.EquipWeapon(testFirearm);
+                    _combat.TryEquipWeaponPrefab(
+                        testWeaponPrefab
+                    );
 
                 Debug.Log($"Equip result: {equipped}");
             }

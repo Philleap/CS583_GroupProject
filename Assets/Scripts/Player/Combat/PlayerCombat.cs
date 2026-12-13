@@ -27,9 +27,15 @@ namespace Omission.Player
         [SerializeField]
         private Camera aimCamera;
 
-        [Tooltip("Optional firearm equipped when the scene starts.")]
+        [Header("Equipment")]
+
+        [Tooltip("Attachment point for equipped weapons.")]
         [SerializeField]
-        private Firearm startingFirearm;
+        private Transform weaponSocket;
+
+        [Tooltip("Optional weapon prefab instantiated at startup.")]
+        [SerializeField]
+        private Firearm startingWeaponPrefab;
 
         private PlayerHealth _health;
         private Firearm _equippedFirearm;
@@ -49,8 +55,6 @@ namespace Omission.Player
             {
                 aimCamera = Camera.main;
             }
-
-            _equippedFirearm = startingFirearm;
         }
         
         private void OnEnable()
@@ -58,6 +62,18 @@ namespace Omission.Player
             if (_health != null)
             {
                 _health.Died += HandlePlayerDeath;
+            }
+        }
+        
+        private void Start()
+        {
+            if (startingWeaponPrefab != null &&
+                !TryEquipWeaponPrefab(startingWeaponPrefab))
+            {
+                Debug.LogWarning(
+                    "Failed to equip starting weapon.",
+                    this
+                );
             }
         }
 
@@ -121,20 +137,32 @@ namespace Omission.Player
             }
         }
         
+        private bool CanEquipWeapon()
+        {
+            return isActiveAndEnabled &&
+                   weaponSocket != null &&
+                   !HasWeapon &&
+                   (_health == null || !_health.IsDead);
+        }
+        
         /// <summary>
-        /// Equips a firearm when the player is currently unarmed.
-        /// Returns whether the firearm was successfully equipped.
+        /// Attaches an existing firearm instance to the player.
+        /// The caller is responsible for preparing the instance
+        /// for equipped use.
         /// </summary>
         public bool EquipWeapon(Firearm firearm)
         {
-            if (!isActiveAndEnabled ||
+            if (!CanEquipWeapon() ||
                 firearm == null ||
-                !firearm.isActiveAndEnabled ||
-                HasWeapon ||
-                (_health != null && _health.IsDead))
+                !firearm.gameObject.scene.IsValid() ||
+                !firearm.isActiveAndEnabled)
             {
                 return false;
             }
+
+            firearm.transform.SetParent(weaponSocket, false);
+            firearm.transform.localPosition = Vector3.zero;
+            firearm.transform.localRotation = Quaternion.identity;
 
             _equippedFirearm = firearm;
 
@@ -148,8 +176,40 @@ namespace Omission.Player
         }
         
         /// <summary>
-        /// Clears the equipped firearm and cancels any active reload.
-        /// Returns the previously equipped firearm.
+        /// Instantiates and equips a weapon prefab.
+        /// Returns false if the player cannot equip a weapon.
+        /// </summary>
+        public bool TryEquipWeaponPrefab(Firearm weaponPrefab)
+        {
+            if (!CanEquipWeapon() ||
+                weaponPrefab == null ||
+                weaponPrefab.gameObject.scene.IsValid())
+            {
+                return false;
+            }
+
+            Firearm instance = Instantiate(
+                weaponPrefab,
+                weaponSocket,
+                false
+            );
+
+            instance.transform.localPosition = Vector3.zero;
+            instance.transform.localRotation = Quaternion.identity;
+
+            if (!EquipWeapon(instance))
+            {
+                Destroy(instance.gameObject);
+                return false;
+            }
+
+            return true;
+        }
+        
+        /// <summary>
+        /// Unequips and deactivates the current firearm.
+        /// The caller receives the instance and is responsible
+        /// for storing, destroying, or reactivating it.
         /// </summary>
         public Firearm UnequipWeapon()
         {
@@ -167,6 +227,9 @@ namespace Omission.Player
             SetAiming(false);
 
             WeaponChanged?.Invoke(null);
+
+            previousFirearm.gameObject.SetActive(false);
+            previousFirearm.transform.SetParent(null, true);
 
             Debug.Log("Weapon unequipped.");
 
