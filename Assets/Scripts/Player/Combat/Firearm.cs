@@ -1,4 +1,5 @@
 using Omission.Common;
+using System;
 using UnityEngine;
 
 namespace Omission.Player
@@ -10,6 +11,32 @@ namespace Omission.Player
     [DisallowMultipleComponent]
     public sealed class Firearm : MonoBehaviour
     {
+        /// <summary>
+        /// Raised when magazine or reserve ammunition changes.
+        /// Arguments: magazine ammunition, reserve ammunition.
+        /// </summary>
+        public event Action<int, int> AmmoChanged;
+
+        /// <summary>
+        /// Raised whenever a shot is successfully fired.
+        /// </summary>
+        public event Action Fired;
+
+        /// <summary>
+        /// Raised when reloading begins.
+        /// </summary>
+        public event Action ReloadStarted;
+
+        /// <summary>
+        /// Raised when reloading completes successfully.
+        /// </summary>
+        public event Action ReloadCompleted;
+
+        /// <summary>
+        /// Raised when an active reload is cancelled.
+        /// </summary>
+        public event Action ReloadCancelled;
+        
         [Header("Firearm")]
 
         [Tooltip("Damage applied to a target per successful hit.")]
@@ -137,6 +164,9 @@ namespace Omission.Player
             _currentMagazineAmmo--;
 
             _nextFireTime = Time.time + fireCooldown;
+            
+            NotifyAmmoChanged();
+            Fired?.Invoke();
 
             Debug.Log(
                 $"Firearm fired. " +
@@ -211,6 +241,8 @@ namespace Omission.Player
 
             _isReloading = true;
             _reloadCompletionTime = Time.time + reloadDuration;
+            
+            ReloadStarted?.Invoke();
 
             Debug.Log($"Reloading firearm ({reloadDuration}s).");
 
@@ -238,6 +270,9 @@ namespace Omission.Player
 
             _isReloading = false;
             _reloadCompletionTime = 0f;
+            
+            NotifyAmmoChanged();
+            ReloadCompleted?.Invoke();
 
             Debug.Log(
                 $"Reload complete. " +
@@ -258,8 +293,42 @@ namespace Omission.Player
 
             _isReloading = false;
             _reloadCompletionTime = 0f;
+            
+            ReloadCancelled?.Invoke();
 
             Debug.Log("Reload cancelled.");
+        }
+        
+        /// <summary>
+        /// Adds ammunition to the firearm's reserve.
+        /// Returns whether ammunition was successfully added.
+        /// </summary>
+        public bool AddReserveAmmo(int amount)
+        {
+            if (amount <= 0 ||
+                amount > int.MaxValue - _reserveAmmo)
+            {
+                return false;
+            }
+
+            _reserveAmmo += amount;
+
+            NotifyAmmoChanged();
+
+            Debug.Log(
+                $"Added {amount} reserve rounds. " +
+                $"Reserve: {_reserveAmmo}"
+            );
+
+            return true;
+        }
+        
+        private void NotifyAmmoChanged()
+        {
+            AmmoChanged?.Invoke(
+                _currentMagazineAmmo,
+                _reserveAmmo
+            );
         }
     }
 }

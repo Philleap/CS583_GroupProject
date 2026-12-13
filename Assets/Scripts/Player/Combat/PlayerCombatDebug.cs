@@ -1,0 +1,59 @@
+using UnityEngine;
+using UnityEngine.InputSystem;
+
+namespace Omission.Player
+{
+    /// <summary>
+    /// Editor-only utility for testing combat integration APIs.
+    /// </summary>
+    [DisallowMultipleComponent]
+    [RequireComponent(typeof(PlayerCombat))]
+    public sealed class PlayerCombatDebug : MonoBehaviour
+    {
+#if UNITY_EDITOR
+        [SerializeField]
+        private Firearm testFirearm;
+
+        [SerializeField, Min(1)]
+        private int testAmmoAmount = 8;
+
+        private PlayerCombat _combat;
+
+        private void Awake()
+        {
+            _combat = GetComponent<PlayerCombat>();
+        }
+
+        private void Update()
+        {
+            Keyboard keyboard = Keyboard.current;
+
+            if (keyboard == null)
+            {
+                return;
+            }
+
+            if (keyboard.uKey.wasPressedThisFrame)
+            {
+                _combat.UnequipWeapon();
+            }
+
+            if (keyboard.iKey.wasPressedThisFrame)
+            {
+                bool equipped =
+                    _combat.EquipWeapon(testFirearm);
+
+                Debug.Log($"Equip result: {equipped}");
+            }
+
+            if (keyboard.oKey.wasPressedThisFrame &&
+                _combat.HasWeapon)
+            {
+                _combat.EquippedFirearm.AddReserveAmmo(
+                    testAmmoAmount
+                );
+            }
+        }
+#endif
+    }
+}

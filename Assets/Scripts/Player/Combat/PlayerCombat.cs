@@ -1,3 +1,4 @@
+using System;
 using UnityEngine;
 using UnityEngine.InputSystem;
 
@@ -9,6 +10,17 @@ namespace Omission.Player
     [DisallowMultipleComponent]
     public sealed class PlayerCombat : MonoBehaviour
     {
+        /// <summary>
+        /// Raised whenever the equipped firearm changes.
+        /// A null argument indicates that the player is unarmed.
+        /// </summary>
+        public event Action<Firearm> WeaponChanged;
+
+        /// <summary>
+        /// Raised whenever the player's aiming state changes.
+        /// </summary>
+        public event Action<bool> AimingChanged;
+        
         [Header("Combat")]
 
         [Tooltip("Camera used to determine the aiming direction.")]
@@ -53,7 +65,7 @@ namespace Omission.Player
         {
             if (_health is not null && _health.IsDead)
             {
-                _isAiming = false;
+                SetAiming(false);
 
                 if (HasWeapon)
                 {
@@ -65,7 +77,7 @@ namespace Omission.Player
 
             if (!CanUseCombat())
             {
-                _isAiming = false;
+                SetAiming(false);
                 return;
             }
 
@@ -81,11 +93,11 @@ namespace Omission.Player
 
             if (mouse == null)
             {
-                _isAiming = false;
+                SetAiming(false);
                 return;
             }
 
-            _isAiming = mouse.rightButton.isPressed;
+            SetAiming(mouse.rightButton.isPressed);
 
             if (_isAiming &&
                 mouse.leftButton.wasPressedThisFrame)
@@ -101,12 +113,64 @@ namespace Omission.Player
                 _health.Died -= HandlePlayerDeath;
             }
             
-            _isAiming = false;
+            SetAiming(false);
 
             if (HasWeapon)
             {
                 _equippedFirearm.CancelReload();
             }
+        }
+        
+        /// <summary>
+        /// Equips a firearm when the player is currently unarmed.
+        /// Returns whether the firearm was successfully equipped.
+        /// </summary>
+        public bool EquipWeapon(Firearm firearm)
+        {
+            if (!isActiveAndEnabled ||
+                firearm == null ||
+                !firearm.isActiveAndEnabled ||
+                HasWeapon ||
+                (_health != null && _health.IsDead))
+            {
+                return false;
+            }
+
+            _equippedFirearm = firearm;
+
+            SetAiming(false);
+
+            WeaponChanged?.Invoke(_equippedFirearm);
+
+            Debug.Log($"Equipped weapon: {firearm.name}");
+
+            return true;
+        }
+        
+        /// <summary>
+        /// Clears the equipped firearm and cancels any active reload.
+        /// Returns the previously equipped firearm.
+        /// </summary>
+        public Firearm UnequipWeapon()
+        {
+            if (!HasWeapon)
+            {
+                return null;
+            }
+
+            Firearm previousFirearm = _equippedFirearm;
+
+            previousFirearm.CancelReload();
+
+            _equippedFirearm = null;
+
+            SetAiming(false);
+
+            WeaponChanged?.Invoke(null);
+
+            Debug.Log("Weapon unequipped.");
+
+            return previousFirearm;
         }
 
         /// <summary>
@@ -137,12 +201,24 @@ namespace Omission.Player
         
         private void HandlePlayerDeath()
         {
-            _isAiming = false;
+            SetAiming(false);
 
             if (HasWeapon)
             {
                 _equippedFirearm.CancelReload();
             }
+        }
+        
+        private void SetAiming(bool isAiming)
+        {
+            if (_isAiming == isAiming)
+            {
+                return;
+            }
+
+            _isAiming = isAiming;
+
+            AimingChanged?.Invoke(_isAiming);
         }
     }
 }
