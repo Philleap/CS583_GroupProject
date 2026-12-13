@@ -21,6 +21,11 @@ namespace Omission.Player
         /// Raised whenever a shot is successfully fired.
         /// </summary>
         public event Action Fired;
+        
+        /// <summary>
+        /// Raised when firing is attempted with an empty magazine.
+        /// </summary>
+        public event Action DryFired;
 
         /// <summary>
         /// Raised when reloading begins.
@@ -75,6 +80,10 @@ namespace Omission.Player
         [SerializeField, Min(0f)]
         private float fireCooldown = 0.35f;
         
+        [Tooltip("Minimum time between empty-magazine firing attempts.")]
+        [SerializeField, Min(0f)]
+        private float dryFireCooldown = 0.25f;
+        
         [Header("Reloading")]
 
         [Tooltip("Time required to reload the firearm in seconds.")]
@@ -95,6 +104,8 @@ namespace Omission.Player
         private float _reloadCompletionTime;
 
         private float _nextFireTime;
+        
+        private float _nextDryFireTime;
 
         public float Damage => damage;
         public float Range => range;
@@ -160,6 +171,7 @@ namespace Omission.Player
         {
             if (!CanFire)
             {
+                TryDryFire();
                 return;
             }
 
@@ -263,6 +275,27 @@ namespace Omission.Player
 
                 Debug.Log("Firearm missed.");
             }
+        }
+        
+        /// <summary>
+        /// Provides feedback for an eligible firing attempt
+        /// when the magazine is empty.
+        /// </summary>
+        private void TryDryFire()
+        {
+            if (!isActiveAndEnabled ||
+                _isReloading ||
+                !IsMagazineEmpty ||
+                Time.timeScale <= 0f ||
+                Time.time < _nextFireTime ||
+                Time.time < _nextDryFireTime)
+            {
+                return;
+            }
+
+            _nextDryFireTime = Time.time + dryFireCooldown;
+
+            DryFired?.Invoke();
         }
         
         /// <summary>

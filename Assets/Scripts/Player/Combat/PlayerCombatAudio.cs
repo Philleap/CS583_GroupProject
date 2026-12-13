@@ -30,6 +30,14 @@ namespace Omission.Player
 
         [SerializeField, Range(0f, 1f)]
         private float reloadVolume = 0.5f;
+        
+        [Header("Dry Fire Audio")]
+
+        [SerializeField]
+        private AudioClip dryFireClip;
+
+        [SerializeField, Range(0f, 1f)]
+        private float dryFireVolume = 0.5f;
 
         private PlayerCombat _combat;
         private Firearm _subscribedFirearm;
@@ -78,6 +86,7 @@ namespace Omission.Player
             if (_subscribedFirearm != null)
             {
                 _subscribedFirearm.Fired -= HandleFired;
+                _subscribedFirearm.DryFired -= HandleDryFired;
                 _subscribedFirearm.ReloadStarted -= HandleReloadStarted;
                 _subscribedFirearm.ReloadCompleted -= StopReloadAudio;
                 _subscribedFirearm.ReloadCancelled -= StopReloadAudio;
@@ -88,6 +97,7 @@ namespace Omission.Player
             if (_subscribedFirearm != null)
             {
                 _subscribedFirearm.Fired += HandleFired;
+                _subscribedFirearm.DryFired += HandleDryFired;
                 _subscribedFirearm.ReloadStarted += HandleReloadStarted;
                 _subscribedFirearm.ReloadCompleted += StopReloadAudio;
                 _subscribedFirearm.ReloadCancelled += StopReloadAudio;
@@ -110,6 +120,26 @@ namespace Omission.Player
             weaponAudioSource.PlayOneShot(
                 firingClip,
                 firingVolume
+            );
+        }
+        
+        /// <summary>
+        /// Plays empty-magazine feedback for each accepted
+        /// dry-fire attempt.
+        /// </summary>
+        private void HandleDryFired()
+        {
+            if (!isActiveAndEnabled ||
+                weaponAudioSource == null ||
+                !weaponAudioSource.isActiveAndEnabled ||
+                dryFireClip == null)
+            {
+                return;
+            }
+
+            weaponAudioSource.PlayOneShot(
+                dryFireClip,
+                dryFireVolume
             );
         }
 

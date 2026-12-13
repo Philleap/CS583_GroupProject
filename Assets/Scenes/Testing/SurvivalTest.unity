@@ -1666,6 +1666,8 @@ MonoBehaviour:
   reloadAudioSource: {fileID: 988248587}
   reloadClip: {fileID: 8300000, guid: 5462be9695e2fe3948f593744e935b20, type: 3}
   reloadVolume: 0.5
+  dryFireClip: {fileID: 8300000, guid: fdaefe8c8bfefc00a950299c7cf2fe69, type: 3}
+  dryFireVolume: 0.5
 --- !u!1 &880000000000000001
 GameObject:
   m_ObjectHideFlags: 0
