@@ -410,6 +410,17 @@ Camera:
   m_CorrespondingSourceObject: {fileID: 8944336655422409496, guid: f6d148d888ffbf54b9afe9936dfaec1f, type: 3}
   m_PrefabInstance: {fileID: 1221041499}
   m_PrefabAsset: {fileID: 0}
+--- !u!114 &852767310 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 902163645516000884, guid: a1a802ecaf6775746bb2a929fb554ad8, type: 3}
+  m_PrefabInstance: {fileID: 1402827283}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f9dfa5b682dcd46bda6128250e975f58, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Unity.Cinemachine::Unity.Cinemachine.CinemachineCamera
 --- !u!1001 &990358937
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -531,11 +542,15 @@ PrefabInstance:
     m_Modifications:
     - target: {fileID: 8944336655422409496, guid: f6d148d888ffbf54b9afe9936dfaec1f, type: 3}
       propertyPath: field of view
-      value: 30.1
+      value: 40
       objectReference: {fileID: 0}
     - target: {fileID: 8944336655422409496, guid: f6d148d888ffbf54b9afe9936dfaec1f, type: 3}
       propertyPath: far clip plane
       value: 500
+      objectReference: {fileID: 0}
+    - target: {fileID: 8944336655422409496, guid: f6d148d888ffbf54b9afe9936dfaec1f, type: 3}
+      propertyPath: near clip plane
+      value: 0.2
       objectReference: {fileID: 0}
     - target: {fileID: 8944336655422409496, guid: f6d148d888ffbf54b9afe9936dfaec1f, type: 3}
       propertyPath: orthographic size
@@ -589,6 +604,10 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 9078993845375825671, guid: f6d148d888ffbf54b9afe9936dfaec1f, type: 3}
+      propertyPath: DefaultBlend.Time
+      value: 0.2
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -604,7 +623,7 @@ PrefabInstance:
     m_Modifications:
     - target: {fileID: 902163645516000884, guid: a1a802ecaf6775746bb2a929fb554ad8, type: 3}
       propertyPath: Lens.FieldOfView
-      value: 30.1
+      value: 40
       objectReference: {fileID: 0}
     - target: {fileID: 902163645516000884, guid: a1a802ecaf6775746bb2a929fb554ad8, type: 3}
       propertyPath: Priority.Enabled
@@ -941,6 +960,9 @@ PrefabInstance:
     - targetCorrespondingSourceObject: {fileID: 4416926081852918481, guid: 64dce48905ffd9b4293e595fa6941544, type: 3}
       insertIndex: -1
       addedObject: {fileID: 1762682280}
+    - targetCorrespondingSourceObject: {fileID: 4416926081852918481, guid: 64dce48905ffd9b4293e595fa6941544, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 1762682281}
   m_SourcePrefab: {fileID: 100100000, guid: 64dce48905ffd9b4293e595fa6941544, type: 3}
 --- !u!114 &1762682259 stripped
 MonoBehaviour:
@@ -1075,6 +1097,23 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::Omission.Player.PlayerCombatDebug
   testFirearm: {fileID: 641613797}
   testAmmoAmount: 8
+--- !u!114 &1762682281
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1054696531}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f5551e4d61cfc4debb4022d6e173ec1b, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Omission.Player.PlayerAimCameraController
+  followCamera: {fileID: 852767310}
+  aimCamera: {fileID: 902163645007824924}
+  followPriority: 10
+  inactiveAimPriority: 5
+  activeAimPriority: 20
 --- !u!1 &880000000000000001
 GameObject:
   m_ObjectHideFlags: 0
@@ -1500,6 +1539,17 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 37b27723de8a25c42917f67f3321638d, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Unity.StarterAssets::LightFlicker
+--- !u!114 &902163645007824924 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 3329516983657474807, guid: 8adbefe946c85bde38298f9e0a0a21a1, type: 3}
+  m_PrefabInstance: {fileID: 4317394409787897791}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f9dfa5b682dcd46bda6128250e975f58, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Unity.Cinemachine::Unity.Cinemachine.CinemachineCamera
 --- !u!1 &2114283753834967212
 GameObject:
   m_ObjectHideFlags: 0
@@ -1532,6 +1582,115 @@ Transform:
   - {fileID: 83129158}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1001 &4317394409787897791
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 0}
+    m_Modifications:
+    - target: {fileID: 196169748740231149, guid: 8adbefe946c85bde38298f9e0a0a21a1, type: 3}
+      propertyPath: Damping.x
+      value: 0.5
+      objectReference: {fileID: 0}
+    - target: {fileID: 196169748740231149, guid: 8adbefe946c85bde38298f9e0a0a21a1, type: 3}
+      propertyPath: Damping.y
+      value: 0.05
+      objectReference: {fileID: 0}
+    - target: {fileID: 196169748740231149, guid: 8adbefe946c85bde38298f9e0a0a21a1, type: 3}
+      propertyPath: Damping.z
+      value: 0.1
+      objectReference: {fileID: 0}
+    - target: {fileID: 196169748740231149, guid: 8adbefe946c85bde38298f9e0a0a21a1, type: 3}
+      propertyPath: CameraSide
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 196169748740231149, guid: 8adbefe946c85bde38298f9e0a0a21a1, type: 3}
+      propertyPath: CameraDistance
+      value: 1.5
+      objectReference: {fileID: 0}
+    - target: {fileID: 196169748740231149, guid: 8adbefe946c85bde38298f9e0a0a21a1, type: 3}
+      propertyPath: ShoulderOffset.x
+      value: 0.65
+      objectReference: {fileID: 0}
+    - target: {fileID: 196169748740231149, guid: 8adbefe946c85bde38298f9e0a0a21a1, type: 3}
+      propertyPath: ShoulderOffset.y
+      value: 0.1
+      objectReference: {fileID: 0}
+    - target: {fileID: 196169748740231149, guid: 8adbefe946c85bde38298f9e0a0a21a1, type: 3}
+      propertyPath: AvoidObstacles.DampingFromCollision
+      value: 0.3
+      objectReference: {fileID: 0}
+    - target: {fileID: 196169748740231149, guid: 8adbefe946c85bde38298f9e0a0a21a1, type: 3}
+      propertyPath: AvoidObstacles.DampingIntoCollision
+      value: 0.1
+      objectReference: {fileID: 0}
+    - target: {fileID: 894616117861587299, guid: 8adbefe946c85bde38298f9e0a0a21a1, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: 0.65
+      objectReference: {fileID: 0}
+    - target: {fileID: 894616117861587299, guid: 8adbefe946c85bde38298f9e0a0a21a1, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 1.6550001
+      objectReference: {fileID: 0}
+    - target: {fileID: 894616117861587299, guid: 8adbefe946c85bde38298f9e0a0a21a1, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: -1.5
+      objectReference: {fileID: 0}
+    - target: {fileID: 894616117861587299, guid: 8adbefe946c85bde38298f9e0a0a21a1, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 894616117861587299, guid: 8adbefe946c85bde38298f9e0a0a21a1, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: -0
+      objectReference: {fileID: 0}
+    - target: {fileID: 894616117861587299, guid: 8adbefe946c85bde38298f9e0a0a21a1, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: -0
+      objectReference: {fileID: 0}
+    - target: {fileID: 894616117861587299, guid: 8adbefe946c85bde38298f9e0a0a21a1, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: -0
+      objectReference: {fileID: 0}
+    - target: {fileID: 894616117861587299, guid: 8adbefe946c85bde38298f9e0a0a21a1, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 894616117861587299, guid: 8adbefe946c85bde38298f9e0a0a21a1, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 894616117861587299, guid: 8adbefe946c85bde38298f9e0a0a21a1, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 1487922579499045772, guid: 8adbefe946c85bde38298f9e0a0a21a1, type: 3}
+      propertyPath: m_Name
+      value: PlayerAimCamera
+      objectReference: {fileID: 0}
+    - target: {fileID: 3329516983657474807, guid: 8adbefe946c85bde38298f9e0a0a21a1, type: 3}
+      propertyPath: Lens.FieldOfView
+      value: 35
+      objectReference: {fileID: 0}
+    - target: {fileID: 3329516983657474807, guid: 8adbefe946c85bde38298f9e0a0a21a1, type: 3}
+      propertyPath: Priority.m_Value
+      value: 5
+      objectReference: {fileID: 0}
+    - target: {fileID: 3329516983657474807, guid: 8adbefe946c85bde38298f9e0a0a21a1, type: 3}
+      propertyPath: Target.TrackingTarget
+      value: 
+      objectReference: {fileID: 700051398}
+    - target: {fileID: 6159467348429116833, guid: 8adbefe946c85bde38298f9e0a0a21a1, type: 3}
+      propertyPath: AmplitudeGain
+      value: 0
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents: []
+  m_SourcePrefab: {fileID: 100100000, guid: 8adbefe946c85bde38298f9e0a0a21a1, type: 3}
 --- !u!1001 &5226203432431967431
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -1815,6 +1974,7 @@ SceneRoots:
   - {fileID: 8345070700268369567}
   - {fileID: 1221041499}
   - {fileID: 1402827283}
+  - {fileID: 4317394409787897791}
   - {fileID: 1762682258}
   - {fileID: 1467649528}
   - {fileID: 746329221}
