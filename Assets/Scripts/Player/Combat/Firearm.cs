@@ -106,6 +106,9 @@ namespace Omission.Player
         private float _nextFireTime;
         
         private float _nextDryFireTime;
+        
+        private readonly RaycastHit[] _raycastBuffer =
+            new RaycastHit[32];
 
         public float Damage => damage;
         public float Range => range;
@@ -423,6 +426,7 @@ namespace Omission.Player
         
         /// <summary>
         /// Finds the nearest collider that does not belong to the owner.
+        /// Uses a reusable buffer to avoid allocations during normal aiming.
         /// </summary>
         private bool TryGetFirstHit(
             Ray ray,
@@ -430,33 +434,57 @@ namespace Omission.Player
             Transform owner,
             out RaycastHit result)
         {
-            RaycastHit[] hits = Physics.RaycastAll(
+            int hitCount = Physics.RaycastNonAlloc(
                 ray,
+                _raycastBuffer,
                 distance,
                 hitLayers,
                 QueryTriggerInteraction.Ignore
             );
 
-            System.Array.Sort(
-                hits,
-                (a, b) => a.distance.CompareTo(b.distance)
-            );
+            RaycastHit[] hits = _raycastBuffer;
 
-            foreach (RaycastHit hit in hits)
+            // Fall back to a complete query if the buffer is saturated.
+            // NonAlloc does not guarantee that the closest hits are retained.
+            if (hitCount == _raycastBuffer.Length)
             {
-                if (owner is not null &&
+                hits = Physics.RaycastAll(
+                    ray,
+                    distance,
+                    hitLayers,
+                    QueryTriggerInteraction.Ignore
+                );
+
+                hitCount = hits.Length;
+            }
+
+            result = default;
+
+            float closestDistance = float.PositiveInfinity;
+            bool found = false;
+
+            for (int i = 0; i < hitCount; i++)
+            {
+                RaycastHit hit = hits[i];
+
+                if (owner != null &&
                     (hit.transform == owner ||
                      hit.transform.IsChildOf(owner)))
                 {
                     continue;
                 }
 
+                if (hit.distance >= closestDistance)
+                {
+                    continue;
+                }
+
+                closestDistance = hit.distance;
                 result = hit;
-                return true;
+                found = true;
             }
 
-            result = default;
-            return false;
+            return found;
         }
         
         /// <summary>
