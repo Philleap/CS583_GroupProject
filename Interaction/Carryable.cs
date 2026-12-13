@@ -6,7 +6,6 @@ using UnityEngine.InputSystem;
 [RequireComponent(typeof(Rigidbody))]
 public class Carryable : MonoBehaviour, Interactable
 {
-    // The object currently being carried (only one at a time)
     public static Carryable Held { get; private set; }
 
     [SerializeField] private float holdDistance = 1.5f;   
