@@ -9,18 +9,27 @@ namespace Omission.Player
     [RequireComponent(typeof(PlayerCombat))]
     public sealed class PlayerCombatAudio : MonoBehaviour
     {
-        [Header("Audio Source")]
+        [Header("Firing Audio")]
 
         [SerializeField]
         private AudioSource weaponAudioSource;
-
-        [Header("Firing Audio")]
 
         [SerializeField]
         private AudioClip firingClip;
 
         [SerializeField, Range(0f, 1f)]
         private float firingVolume = 0.8f;
+
+        [Header("Reload Audio")]
+
+        [SerializeField]
+        private AudioSource reloadAudioSource;
+
+        [SerializeField]
+        private AudioClip reloadClip;
+
+        [SerializeField, Range(0f, 1f)]
+        private float reloadVolume = 0.5f;
 
         private PlayerCombat _combat;
         private Firearm _subscribedFirearm;
@@ -59,9 +68,19 @@ namespace Omission.Player
 
         private void SubscribeToFirearm(Firearm firearm)
         {
+            if (_subscribedFirearm == firearm)
+            {
+                return;
+            }
+
+            StopReloadAudio();
+
             if (_subscribedFirearm != null)
             {
                 _subscribedFirearm.Fired -= HandleFired;
+                _subscribedFirearm.ReloadStarted -= HandleReloadStarted;
+                _subscribedFirearm.ReloadCompleted -= StopReloadAudio;
+                _subscribedFirearm.ReloadCancelled -= StopReloadAudio;
             }
 
             _subscribedFirearm = firearm;
@@ -69,6 +88,9 @@ namespace Omission.Player
             if (_subscribedFirearm != null)
             {
                 _subscribedFirearm.Fired += HandleFired;
+                _subscribedFirearm.ReloadStarted += HandleReloadStarted;
+                _subscribedFirearm.ReloadCompleted += StopReloadAudio;
+                _subscribedFirearm.ReloadCancelled += StopReloadAudio;
             }
         }
 
@@ -89,6 +111,41 @@ namespace Omission.Player
                 firingClip,
                 firingVolume
             );
+        }
+
+        /// <summary>
+        /// Plays reload audio when a timed reload begins.
+        /// </summary>
+        private void HandleReloadStarted()
+        {
+            if (!isActiveAndEnabled ||
+                _subscribedFirearm == null ||
+                _subscribedFirearm.ReloadDuration <= 0f ||
+                reloadAudioSource == null ||
+                !reloadAudioSource.isActiveAndEnabled ||
+                reloadClip == null)
+            {
+                return;
+            }
+
+            StopReloadAudio();
+
+            reloadAudioSource.PlayOneShot(
+                reloadClip,
+                reloadVolume
+            );
+        }
+
+        /// <summary>
+        /// Stops reload audio when reloading ends,
+        /// is cancelled, or equipment changes.
+        /// </summary>
+        private void StopReloadAudio()
+        {
+            if (reloadAudioSource != null)
+            {
+                reloadAudioSource.Stop();
+            }
         }
     }
 }
