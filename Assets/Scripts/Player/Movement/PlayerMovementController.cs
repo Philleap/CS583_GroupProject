@@ -81,6 +81,12 @@ namespace Omission.Player
         /// direction independently of movement input.
         /// </summary>
         public bool IsAiming { get; set; }
+        
+        /// <summary>
+        /// Current vertical camera angle in degrees.
+        /// </summary>
+        public float CameraPitch =>
+            _cinemachineTargetPitch + CameraAngleOverride;
 
         // cinemachine
         private float _cinemachineTargetYaw;
