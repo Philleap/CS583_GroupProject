@@ -51,6 +51,10 @@ namespace Omission.Player
         [SerializeField]
         private LayerMask hitLayers = ~0;
         
+        [Tooltip("Optional weapon reference point used for obstruction checks.")]
+        [SerializeField]
+        private Transform muzzle;
+        
         [Header("Ammunition")]
 
         [Tooltip("Maximum number of rounds in the magazine.")]
@@ -174,58 +178,91 @@ namespace Omission.Player
                 $"| Reserve: {_reserveAmmo}"
             );
             
-            RaycastHit[] hits = Physics.RaycastAll(
+            // Determine the intended target using the gameplay camera.
+            bool cameraHit = TryGetFirstHit(
                 ray,
                 range,
-                hitLayers,
-                QueryTriggerInteraction.Ignore
+                owner,
+                out RaycastHit aimHit
             );
 
-            // RaycastAll does not guarantee distance ordering.
-            System.Array.Sort(
-                hits,
-                (a, b) => a.distance.CompareTo(b.distance)
-            );
+            Vector3 aimPoint = cameraHit
+                ? aimHit.point
+                : ray.GetPoint(range);
 
-            foreach (RaycastHit hit in hits)
+            // Preserve the original behavior when no muzzle is configured.
+            if (muzzle == null)
             {
-                // Ignore the player and their child objects.
-                if (owner is not null &&
-                    (hit.transform == owner ||
-                     hit.transform.IsChildOf(owner)))
+                if (cameraHit)
                 {
-                    continue;
+                    ProcessHit(aimHit);
+
+                    Debug.DrawLine(
+                        ray.origin,
+                        aimHit.point,
+                        Color.red,
+                        1f
+                    );
+                }
+                else
+                {
+                    Debug.DrawLine(
+                        ray.origin,
+                        aimPoint,
+                        Color.yellow,
+                        1f
+                    );
+
+                    Debug.Log("Firearm missed.");
                 }
 
-                IDamageable target =
-                    hit.collider.GetComponentInParent<IDamageable>();
-
-                if (target != null)
-                {
-                    target.TakeDamage(damage);
-                }
-
-                Debug.Log($"Firearm hit: {hit.collider.name}");
-
-                Debug.DrawLine(
-                    ray.origin,
-                    hit.point,
-                    Color.red,
-                    1f
-                );
-
-                // The first valid collider stops the shot.
                 return;
             }
 
-            Debug.DrawRay(
-                ray.origin,
-                ray.direction * range,
-                Color.yellow,
-                1f
+            // Check the path between the virtual weapon and intended target.
+            Vector3 direction = aimPoint - muzzle.position;
+
+            float distance = Mathf.Min(
+                direction.magnitude + 0.01f,
+                range
             );
 
-            Debug.Log("Firearm missed.");
+            if (direction.sqrMagnitude <= 0.0001f)
+            {
+                return;
+            }
+
+            Ray weaponRay = new Ray(
+                muzzle.position,
+                direction.normalized
+            );
+
+            if (TryGetFirstHit(
+                    weaponRay,
+                    distance,
+                    owner,
+                    out RaycastHit weaponHit))
+            {
+                ProcessHit(weaponHit);
+
+                Debug.DrawLine(
+                    muzzle.position,
+                    weaponHit.point,
+                    Color.red,
+                    1f
+                );
+            }
+            else
+            {
+                Debug.DrawRay(
+                    muzzle.position,
+                    weaponRay.direction * distance,
+                    Color.yellow,
+                    1f
+                );
+
+                Debug.Log("Firearm missed.");
+            }
         }
         
         /// <summary>
@@ -329,6 +366,56 @@ namespace Omission.Player
                 _currentMagazineAmmo,
                 _reserveAmmo
             );
+        }
+        
+        /// <summary>
+        /// Finds the nearest collider that does not belong to the owner.
+        /// </summary>
+        private bool TryGetFirstHit(
+            Ray ray,
+            float distance,
+            Transform owner,
+            out RaycastHit result)
+        {
+            RaycastHit[] hits = Physics.RaycastAll(
+                ray,
+                distance,
+                hitLayers,
+                QueryTriggerInteraction.Ignore
+            );
+
+            System.Array.Sort(
+                hits,
+                (a, b) => a.distance.CompareTo(b.distance)
+            );
+
+            foreach (RaycastHit hit in hits)
+            {
+                if (owner is not null &&
+                    (hit.transform == owner ||
+                     hit.transform.IsChildOf(owner)))
+                {
+                    continue;
+                }
+
+                result = hit;
+                return true;
+            }
+
+            result = default;
+            return false;
+        }
+        
+        /// <summary>
+        /// Processes the first valid collision detected by a shot.
+        /// </summary>
+        private void ProcessHit(RaycastHit hit)
+        {
+            IDamageable target = hit.collider.GetComponentInParent<IDamageable>();
+
+            target?.TakeDamage(damage);
+
+            Debug.Log($"Firearm hit: {hit.collider.name}");
         }
     }
 }

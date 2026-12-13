@@ -344,7 +344,10 @@ PrefabInstance:
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
-    m_AddedGameObjects: []
+    m_AddedGameObjects:
+    - targetCorrespondingSourceObject: {fileID: -8679921383154817045, guid: fa67c716a600f1aaba82aee77eb10a1f, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 623105426}
     m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: fa67c716a600f1aaba82aee77eb10a1f, type: 3}
 --- !u!4 &579017688 stripped
@@ -357,6 +360,37 @@ GameObject:
   m_CorrespondingSourceObject: {fileID: 919132149155446097, guid: fa67c716a600f1aaba82aee77eb10a1f, type: 3}
   m_PrefabInstance: {fileID: 579017687}
   m_PrefabAsset: {fileID: 0}
+--- !u!1 &623105425
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 623105426}
+  m_Layer: 0
+  m_Name: Muzzle
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &623105426
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 623105425}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: -0.0155, y: 0, z: 0.0057}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 579017688}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1001 &641613795
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -413,6 +447,10 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 8893419456743686723, guid: 96d58d6a3cbef4aff96c7c15328a3988, type: 3}
+      propertyPath: muzzle
+      value: 
+      objectReference: {fileID: 623105426}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects:
