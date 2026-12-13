@@ -109,6 +109,8 @@ namespace Omission.Player
 
         public float Damage => damage;
         public float Range => range;
+
+        public Transform Muzzle => muzzle;
         
         public int MagazineCapacity => magazineCapacity;
 
@@ -162,6 +164,28 @@ namespace Omission.Player
         {
             CancelReload();
         }
+        
+        /// <summary>
+        /// Resolves the intended target of a camera aiming ray,
+        /// ignoring colliders belonging to the firearm's owner.
+        /// </summary>
+        public Vector3 GetAimPoint(
+            Ray ray,
+            Transform owner,
+            out bool cameraHit,
+            out RaycastHit aimHit)
+        {
+            cameraHit = TryGetFirstHit(
+                ray,
+                range,
+                owner,
+                out aimHit
+            );
+
+            return cameraHit
+                ? aimHit.point
+                : ray.GetPoint(range);
+        }
 
         /// <summary>
         /// Fires along the supplied ray, ignoring colliders
@@ -191,16 +215,12 @@ namespace Omission.Player
             );
             
             // Determine the intended target using the gameplay camera.
-            bool cameraHit = TryGetFirstHit(
+            Vector3 aimPoint = GetAimPoint(
                 ray,
-                range,
                 owner,
+                out bool cameraHit,
                 out RaycastHit aimHit
             );
-
-            Vector3 aimPoint = cameraHit
-                ? aimHit.point
-                : ray.GetPoint(range);
 
             // Preserve the original behavior when no muzzle is configured.
             if (muzzle == null)
