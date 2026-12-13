@@ -34,6 +34,12 @@ namespace Omission.Player
         [Tooltip("Time reserved for firing animation transitions.")]
         [SerializeField, Min(0f)]
         private float fireTransitionAllowance = 0.1f;
+        
+        [Header("Reload Animation")]
+
+        [Tooltip("Animation clip used by the reload state.")]
+        [SerializeField]
+        private AnimationClip reloadClip;
 
         private static readonly int AimPitchHash =
             Animator.StringToHash("AimPitch");
@@ -46,6 +52,12 @@ namespace Omission.Player
         
         private static readonly int FireAnimationSpeedHash =
             Animator.StringToHash("FireAnimationSpeed");
+        
+        private static readonly int IsReloadingHash =
+            Animator.StringToHash("IsReloading");
+
+        private static readonly int ReloadAnimationSpeedHash =
+            Animator.StringToHash("ReloadAnimationSpeed");
 
         private Animator _animator;
         private PlayerCombat _combat;
@@ -119,6 +131,7 @@ namespace Omission.Player
                 _animator.SetBool(IsAimingHash, false);
                 _animator.SetFloat(AimPitchHash, 0f);
                 _animator.ResetTrigger(FireHash);
+                _animator.SetBool(IsReloadingHash, false);
             }
         }
         
@@ -130,6 +143,9 @@ namespace Omission.Player
             if (_subscribedFirearm != null)
             {
                 _subscribedFirearm.Fired -= HandleFired;
+                _subscribedFirearm.ReloadStarted -= HandleReloadStarted;
+                _subscribedFirearm.ReloadCompleted -= HandleReloadEnded;
+                _subscribedFirearm.ReloadCancelled -= HandleReloadEnded;
             }
 
             _subscribedFirearm = firearm;
@@ -137,6 +153,9 @@ namespace Omission.Player
             if (_subscribedFirearm != null)
             {
                 _subscribedFirearm.Fired += HandleFired;
+                _subscribedFirearm.ReloadStarted += HandleReloadStarted;
+                _subscribedFirearm.ReloadCompleted += HandleReloadEnded;
+                _subscribedFirearm.ReloadCancelled += HandleReloadEnded;
             }
         }
 
@@ -154,12 +173,20 @@ namespace Omission.Player
         private void HandleWeaponChanged(Firearm firearm)
         {
             SubscribeToFirearm(firearm);
-            
+
             UpdateFireAnimationSpeed();
+            UpdateReloadAnimationSpeed();
 
             _animator.ResetTrigger(FireHash);
 
             bool isDead = _health != null && _health.IsDead;
+
+            _animator.SetBool(
+                IsReloadingHash,
+                firearm != null &&
+                firearm.IsReloading &&
+                !isDead
+            );
 
             _targetLayerWeight =
                 firearm != null && !isDead ? 1f : 0f;
@@ -189,6 +216,39 @@ namespace Omission.Player
 
             _animator.SetTrigger(FireHash);
         }
+        
+        /// <summary>
+        /// Starts the reload animation when the firearm begins reloading.
+        /// </summary>
+        private void HandleReloadStarted()
+        {
+            if (!isActiveAndEnabled ||
+                (_health != null && _health.IsDead) ||
+                _subscribedFirearm == null)
+            {
+                return;
+            }
+
+            if (_subscribedFirearm.ReloadDuration <= 0f)
+            {
+                return;
+            }
+
+            UpdateReloadAnimationSpeed();
+
+            // Prevent a pending firing trigger from playing after reload.
+            _animator.ResetTrigger(FireHash);
+
+            _animator.SetBool(IsReloadingHash, true);
+        }
+
+        /// <summary>
+        /// Ends the reload animation after completion or cancellation.
+        /// </summary>
+        private void HandleReloadEnded()
+        {
+            _animator.SetBool(IsReloadingHash, false);
+        }
 
         private void HandleDeath()
         {
@@ -198,6 +258,7 @@ namespace Omission.Player
             _animator.SetFloat(AimPitchHash, 0f);
             _animator.SetLayerWeight(_combatLayerIndex, 0f);
             _animator.ResetTrigger(FireHash);
+            _animator.SetBool(IsReloadingHash, false);
         }
 
         private void UpdateLayerWeight()
@@ -276,6 +337,37 @@ namespace Omission.Player
 
             _animator.SetFloat(
                 FireAnimationSpeedHash,
+                animationSpeed
+            );
+        }
+        
+        /// <summary>
+        /// Synchronizes reload animation playback with the firearm's
+        /// configured reload duration.
+        /// </summary>
+        private void UpdateReloadAnimationSpeed()
+        {
+            if (_subscribedFirearm == null ||
+                reloadClip == null)
+            {
+                _animator.SetFloat(
+                    ReloadAnimationSpeedHash,
+                    1f
+                );
+
+                return;
+            }
+
+            float duration = Mathf.Max(
+                0.01f,
+                _subscribedFirearm.ReloadDuration
+            );
+
+            float animationSpeed =
+                reloadClip.length / duration;
+
+            _animator.SetFloat(
+                ReloadAnimationSpeedHash,
                 animationSpeed
             );
         }
