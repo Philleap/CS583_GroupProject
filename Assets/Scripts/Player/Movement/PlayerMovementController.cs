@@ -429,22 +429,45 @@ namespace Omission.Player
 
         private void OnFootstep(AnimationEvent animationEvent)
         {
-            if (animationEvent.animatorClipInfo.weight > 0.5f)
+            if (!isActiveAndEnabled ||
+                animationEvent.animatorClipInfo.weight <= 0.5f ||
+                _controller == null ||
+                FootstepAudioClips == null ||
+                FootstepAudioClips.Length == 0)
             {
-                if (FootstepAudioClips.Length > 0)
-                {
-                    var index = Random.Range(0, FootstepAudioClips.Length);
-                    AudioSource.PlayClipAtPoint(FootstepAudioClips[index], transform.TransformPoint(_controller.center), FootstepAudioVolume);
-                }
+                return;
             }
+
+            int index = Random.Range(0, FootstepAudioClips.Length);
+            AudioClip clip = FootstepAudioClips[index];
+
+            if (clip == null)
+            {
+                return;
+            }
+
+            AudioSource.PlayClipAtPoint(
+                clip,
+                transform.TransformPoint(_controller.center),
+                FootstepAudioVolume
+            );
         }
 
         private void OnLand(AnimationEvent animationEvent)
         {
-            if (animationEvent.animatorClipInfo.weight > 0.5f)
+            if (!isActiveAndEnabled ||
+                animationEvent.animatorClipInfo.weight <= 0.5f ||
+                _controller == null ||
+                LandingAudioClip == null)
             {
-                AudioSource.PlayClipAtPoint(LandingAudioClip, transform.TransformPoint(_controller.center), FootstepAudioVolume);
+                return;
             }
+
+            AudioSource.PlayClipAtPoint(
+                LandingAudioClip,
+                transform.TransformPoint(_controller.center),
+                FootstepAudioVolume
+            );
         }
     }
 }
