@@ -75,6 +75,12 @@ namespace Omission.Player
 
         [Tooltip("For locking the camera position on all axis")]
         public bool LockCameraPosition = false;
+        
+        /// <summary>
+        /// Whether the character should face the camera's horizontal
+        /// direction independently of movement input.
+        /// </summary>
+        public bool IsAiming { get; set; }
 
         // cinemachine
         private float _cinemachineTargetYaw;
@@ -165,6 +171,35 @@ namespace Omission.Player
         private void LateUpdate()
         {
             CameraRotation();
+
+            if (IsAiming)
+            {
+                RotateTowardsAimDirection();
+
+                // Preserve the camera target's world-space orientation
+                // after rotating its parent.
+                CinemachineCameraTarget.transform.rotation =
+                    Quaternion.Euler(
+                        _cinemachineTargetPitch + CameraAngleOverride,
+                        _cinemachineTargetYaw,
+                        0f
+                    );
+            }
+        }
+        
+        /// <summary>
+        /// Aligns the character with the horizontal aiming direction
+        /// without affecting camera pitch or movement direction.
+        /// </summary>
+        private void RotateTowardsAimDirection()
+        {
+            transform.rotation = Quaternion.Euler(
+                0f,
+                _cinemachineTargetYaw,
+                0f
+            );
+
+            _rotationVelocity = 0f;
         }
 
         private void AssignAnimationIDs()
@@ -252,17 +287,33 @@ namespace Omission.Player
             // normalise input direction
             Vector3 inputDirection = new Vector3(_input.move.x, 0.0f, _input.move.y).normalized;
 
-            // note: Vector2's != operator uses approximation so is not floating point error prone, and is cheaper than magnitude
-            // if there is a move input rotate player when the player is moving
+            // Calculate movement direction independently of character facing.
             if (_input.move != Vector2.zero)
             {
-                _targetRotation = Mathf.Atan2(inputDirection.x, inputDirection.z) * Mathf.Rad2Deg +
-                                  _mainCamera.transform.eulerAngles.y;
-                float rotation = Mathf.SmoothDampAngle(transform.eulerAngles.y, _targetRotation, ref _rotationVelocity,
-                    RotationSmoothTime);
+                float movementYaw = IsAiming
+                    ? _cinemachineTargetYaw
+                    : _mainCamera.transform.eulerAngles.y;
 
-                // rotate to face input direction relative to camera position
-                transform.rotation = Quaternion.Euler(0.0f, rotation, 0.0f);
+                _targetRotation =
+                    Mathf.Atan2(inputDirection.x, inputDirection.z) *
+                    Mathf.Rad2Deg + movementYaw;
+
+                // Normal locomotion faces the movement direction.
+                if (!IsAiming)
+                {
+                    float rotation = Mathf.SmoothDampAngle(
+                        transform.eulerAngles.y,
+                        _targetRotation,
+                        ref _rotationVelocity,
+                        RotationSmoothTime
+                    );
+
+                    transform.rotation = Quaternion.Euler(
+                        0f,
+                        rotation,
+                        0f
+                    );
+                }
             }
 
 
