@@ -9,12 +9,17 @@ using UnityEngine.InputSystem;
 
 namespace Omission.Player
 {
+    /// <summary>
+    /// Controls third-person locomotion, camera tracking, jumping and movement audio.
+    /// </summary>
     [RequireComponent(typeof(CharacterController))]
 #if ENABLE_INPUT_SYSTEM
     [RequireComponent(typeof(PlayerInput))]
 #endif
     public class PlayerMovementController : MonoBehaviour
     {
+        private const float _threshold = 0.01f;
+
         [Header("Player")]
         [Tooltip("Move speed of the character in m/s")]
         public float MoveSpeed = 2.0f;
@@ -30,7 +35,9 @@ namespace Omission.Player
         public float SpeedChangeRate = 10.0f;
 
         public AudioClip LandingAudioClip;
+
         public AudioClip[] FootstepAudioClips;
+
         [Range(0, 1)] public float FootstepAudioVolume = 0.5f;
 
         [Space(10)]
@@ -75,54 +82,70 @@ namespace Omission.Player
 
         [Tooltip("For locking the camera position on all axis")]
         public bool LockCameraPosition = false;
-        
+
+        // cinemachine
+        private float _cinemachineTargetYaw;
+
+        private float _cinemachineTargetPitch;
+
+        // player
+        private float _speed;
+
+        private float _animationBlend;
+
+        private float _targetRotation = 0.0f;
+
+        private float _rotationVelocity;
+
+        private float _verticalVelocity;
+
+        private float _terminalVelocity = -53.0f;
+
+        // timeout deltatime
+        private float _jumpTimeoutDelta;
+
+        private float _fallTimeoutDelta;
+
+        // animation IDs
+        private int _animIDSpeed;
+
+        private int _animIDGrounded;
+
+        private int _animIDJump;
+
+        private int _animIDFreeFall;
+
+        private int _animIDMotionSpeed;
+
+#if ENABLE_INPUT_SYSTEM
+        private PlayerInput _playerInput;
+#endif
+
+        private Animator _animator;
+
+        private CharacterController _controller;
+
+        private StarterAssetsInputs _input;
+
+        private GameObject _mainCamera;
+
+        private bool _hasAnimator;
+
         /// <summary>
         /// Whether the character should face the camera's horizontal
         /// direction independently of movement input.
         /// </summary>
         public bool IsAiming { get; set; }
-        
+
         /// <summary>
         /// Current vertical camera angle in degrees.
         /// </summary>
         public float CameraPitch =>
             _cinemachineTargetPitch + CameraAngleOverride;
 
-        // cinemachine
-        private float _cinemachineTargetYaw;
-        private float _cinemachineTargetPitch;
-
-        // player
-        private float _speed;
-        private float _animationBlend;
-        private float _targetRotation = 0.0f;
-        private float _rotationVelocity;
-        private float _verticalVelocity;
-        private float _terminalVelocity = -53.0f;
-
-        // timeout deltatime
-        private float _jumpTimeoutDelta;
-        private float _fallTimeoutDelta;
-
-        // animation IDs
-        private int _animIDSpeed;
-        private int _animIDGrounded;
-        private int _animIDJump;
-        private int _animIDFreeFall;
-        private int _animIDMotionSpeed;
-
-#if ENABLE_INPUT_SYSTEM
-        private PlayerInput _playerInput;
-#endif
-        private Animator _animator;
-        private CharacterController _controller;
-        private StarterAssetsInputs _input;
-        private GameObject _mainCamera;
-
-        private const float _threshold = 0.01f;
-
-        private bool _hasAnimator;
-
+        /// <summary>
+        /// Indicates whether the active input control scheme is KeyboardMouse.
+        /// </summary>
         private bool IsCurrentDeviceMouse
         {
             get
@@ -135,7 +158,9 @@ namespace Omission.Player
             }
         }
 
-
+        /// <summary>
+        /// Resolves the main camera reference if it has not been assigned.
+        /// </summary>
         private void Awake()
         {
             // get a reference to our main camera
@@ -145,6 +170,9 @@ namespace Omission.Player
             }
         }
 
+        /// <summary>
+        /// Completes initialization after Awake and OnEnable.
+        /// </summary>
         private void Start()
         {
             _cinemachineTargetYaw = CinemachineCameraTarget.transform.rotation.eulerAngles.y;
@@ -165,6 +193,9 @@ namespace Omission.Player
             _fallTimeoutDelta = FallTimeout;
         }
 
+        /// <summary>
+        /// Updates jumping, gravity, grounded state and movement.
+        /// </summary>
         private void Update()
         {
             _hasAnimator = TryGetComponent(out _animator);
@@ -174,6 +205,9 @@ namespace Omission.Player
             Move();
         }
 
+        /// <summary>
+        /// Updates camera or aiming transforms after regular frame updates.
+        /// </summary>
         private void LateUpdate()
         {
             CameraRotation();
@@ -192,7 +226,75 @@ namespace Omission.Player
                     );
             }
         }
-        
+
+        /// <summary>
+        /// Draws the ground-check sphere when the player is selected.
+        /// </summary>
+        private void OnDrawGizmosSelected()
+        {
+            Color transparentGreen = new Color(0.0f, 1.0f, 0.0f, 0.35f);
+            Color transparentRed = new Color(1.0f, 0.0f, 0.0f, 0.35f);
+
+            if (Grounded) Gizmos.color = transparentGreen;
+            else Gizmos.color = transparentRed;
+
+            // when selected, draw a gizmo in the position of, and matching radius of, the grounded collider
+            Gizmos.DrawSphere(
+                new Vector3(transform.position.x, transform.position.y - GroundedOffset, transform.position.z),
+                GroundedRadius);
+        }
+
+        /// <summary>
+        /// Plays a randomly selected valid footstep clip for an eligible animation event.
+        /// </summary>
+        /// <param name="animationEvent">Animation event supplying the clip blend weight.</param>
+        private void OnFootstep(AnimationEvent animationEvent)
+        {
+            if (!isActiveAndEnabled ||
+                animationEvent.animatorClipInfo.weight <= 0.5f ||
+                _controller == null ||
+                FootstepAudioClips == null ||
+                FootstepAudioClips.Length == 0)
+            {
+                return;
+            }
+
+            int index = Random.Range(0, FootstepAudioClips.Length);
+            AudioClip clip = FootstepAudioClips[index];
+
+            if (clip == null)
+            {
+                return;
+            }
+
+            AudioSource.PlayClipAtPoint(
+                clip,
+                transform.TransformPoint(_controller.center),
+                FootstepAudioVolume
+            );
+        }
+
+        /// <summary>
+        /// Plays the assigned landing clip for an eligible animation event.
+        /// </summary>
+        /// <param name="animationEvent">Animation event supplying the clip blend weight.</param>
+        private void OnLand(AnimationEvent animationEvent)
+        {
+            if (!isActiveAndEnabled ||
+                animationEvent.animatorClipInfo.weight <= 0.5f ||
+                _controller == null ||
+                LandingAudioClip == null)
+            {
+                return;
+            }
+
+            AudioSource.PlayClipAtPoint(
+                LandingAudioClip,
+                transform.TransformPoint(_controller.center),
+                FootstepAudioVolume
+            );
+        }
+
         /// <summary>
         /// Aligns the character with the horizontal aiming direction
         /// without affecting camera pitch or movement direction.
@@ -208,6 +310,9 @@ namespace Omission.Player
             _rotationVelocity = 0f;
         }
 
+        /// <summary>
+        /// Caches Animator parameter hashes used by locomotion.
+        /// </summary>
         private void AssignAnimationIDs()
         {
             _animIDSpeed = Animator.StringToHash("Speed");
@@ -217,6 +322,9 @@ namespace Omission.Player
             _animIDMotionSpeed = Animator.StringToHash("MotionSpeed");
         }
 
+        /// <summary>
+        /// Checks the configured ground sphere and updates the grounded animation parameter.
+        /// </summary>
         private void GroundedCheck()
         {
             // set sphere position, with offset
@@ -232,6 +340,9 @@ namespace Omission.Player
             }
         }
 
+        /// <summary>
+        /// Applies look input and pitch limits to the camera tracking target.
+        /// </summary>
         private void CameraRotation()
         {
             // if there is an input and camera position is not fixed
@@ -253,6 +364,9 @@ namespace Omission.Player
                 _cinemachineTargetYaw, 0.0f);
         }
 
+        /// <summary>
+        /// Calculates camera-relative movement, speed blending and character rotation.
+        /// </summary>
         private void Move()
         {
             // set target speed based on move speed, sprint speed and if sprint is pressed
@@ -322,7 +436,6 @@ namespace Omission.Player
                 }
             }
 
-
             Vector3 targetDirection = Quaternion.Euler(0.0f, _targetRotation, 0.0f) * Vector3.forward;
 
             // move the player
@@ -337,6 +450,9 @@ namespace Omission.Player
             }
         }
 
+        /// <summary>
+        /// Updates vertical velocity, jump and fall timers, and animation state.
+        /// </summary>
         private void JumpAndGravity()
         {
             if (Grounded)
@@ -406,68 +522,18 @@ namespace Omission.Player
             }
         }
 
+        /// <summary>
+        /// Wraps angles outside a full revolution and clamps the result to the supplied limits.
+        /// </summary>
+        /// <param name="lfAngle">Angle to normalize.</param>
+        /// <param name="lfMin">Minimum allowed angle.</param>
+        /// <param name="lfMax">Maximum allowed angle.</param>
+        /// <returns>The normalized and clamped angle.</returns>
         private static float ClampAngle(float lfAngle, float lfMin, float lfMax)
         {
             if (lfAngle < -360f) lfAngle += 360f;
             if (lfAngle > 360f) lfAngle -= 360f;
             return Mathf.Clamp(lfAngle, lfMin, lfMax);
-        }
-
-        private void OnDrawGizmosSelected()
-        {
-            Color transparentGreen = new Color(0.0f, 1.0f, 0.0f, 0.35f);
-            Color transparentRed = new Color(1.0f, 0.0f, 0.0f, 0.35f);
-
-            if (Grounded) Gizmos.color = transparentGreen;
-            else Gizmos.color = transparentRed;
-
-            // when selected, draw a gizmo in the position of, and matching radius of, the grounded collider
-            Gizmos.DrawSphere(
-                new Vector3(transform.position.x, transform.position.y - GroundedOffset, transform.position.z),
-                GroundedRadius);
-        }
-
-        private void OnFootstep(AnimationEvent animationEvent)
-        {
-            if (!isActiveAndEnabled ||
-                animationEvent.animatorClipInfo.weight <= 0.5f ||
-                _controller == null ||
-                FootstepAudioClips == null ||
-                FootstepAudioClips.Length == 0)
-            {
-                return;
-            }
-
-            int index = Random.Range(0, FootstepAudioClips.Length);
-            AudioClip clip = FootstepAudioClips[index];
-
-            if (clip == null)
-            {
-                return;
-            }
-
-            AudioSource.PlayClipAtPoint(
-                clip,
-                transform.TransformPoint(_controller.center),
-                FootstepAudioVolume
-            );
-        }
-
-        private void OnLand(AnimationEvent animationEvent)
-        {
-            if (!isActiveAndEnabled ||
-                animationEvent.animatorClipInfo.weight <= 0.5f ||
-                _controller == null ||
-                LandingAudioClip == null)
-            {
-                return;
-            }
-
-            AudioSource.PlayClipAtPoint(
-                LandingAudioClip,
-                transform.TransformPoint(_controller.center),
-                FootstepAudioVolume
-            );
         }
     }
 }
