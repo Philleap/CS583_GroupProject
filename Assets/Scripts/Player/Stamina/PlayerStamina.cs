@@ -118,7 +118,7 @@ namespace Omission.Player
         /// </summary>
         private void Update()
         {
-            if (_health is not null && _health.IsDead)
+            if (_health != null && _health.IsDead)
             {
                 return;
             }
