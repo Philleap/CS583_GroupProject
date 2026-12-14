@@ -90,7 +90,7 @@ namespace Omission.Player
 
             _combatLayerIndex =
                 _animator.GetLayerIndex(combatLayerName);
-            
+
             _recoilLayerIndex =
                 _animator.GetLayerIndex(recoilLayerName);
 
@@ -153,7 +153,7 @@ namespace Omission.Player
         {
             _combat.WeaponChanged -= HandleWeaponChanged;
             _combat.AimingChanged -= HandleAimingChanged;
-            
+
             SubscribeToFirearm(null);
 
             if (_health != null)

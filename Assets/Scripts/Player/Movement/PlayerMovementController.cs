@@ -177,7 +177,7 @@ namespace Omission.Player
         private void Start()
         {
 
-            
+
             _hasAnimator = TryGetComponent(out _animator);
             _controller = GetComponent<CharacterController>();
             _input = GetComponent<StarterAssetsInputs>();

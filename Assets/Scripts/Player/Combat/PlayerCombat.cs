@@ -154,7 +154,7 @@ namespace Omission.Player
             {
                 _health.Died -= HandlePlayerDeath;
             }
-            
+
             SetAiming(false);
 
             if (HasWeapon)

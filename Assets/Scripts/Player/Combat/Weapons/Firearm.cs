@@ -260,7 +260,7 @@ namespace Omission.Player
             _currentMagazineAmmo--;
 
             _nextFireTime = Time.time + fireCooldown;
-            
+
             NotifyAmmoChanged();
             Fired?.Invoke();
 
@@ -269,7 +269,7 @@ namespace Omission.Player
                 $"Ammo: {_currentMagazineAmmo}/{magazineCapacity} " +
                 $"| Reserve: {_reserveAmmo}"
             );
-            
+
             // Determine the intended target using the gameplay camera.
             Vector3 aimPoint = GetAimPoint(
                 ray,
@@ -366,7 +366,7 @@ namespace Omission.Player
 
             _isReloading = true;
             _reloadCompletionTime = Time.time + reloadDuration;
-            
+
             ReloadStarted?.Invoke();
 
             Debug.Log($"Reloading firearm ({reloadDuration}s).");
@@ -389,7 +389,7 @@ namespace Omission.Player
 
             _isReloading = false;
             _reloadCompletionTime = 0f;
-            
+
             ReloadCancelled?.Invoke();
 
             Debug.Log("Reload cancelled.");
@@ -460,7 +460,7 @@ namespace Omission.Player
 
             _isReloading = false;
             _reloadCompletionTime = 0f;
-            
+
             NotifyAmmoChanged();
             ReloadCompleted?.Invoke();
 
