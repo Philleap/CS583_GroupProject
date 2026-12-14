@@ -18,6 +18,7 @@ public class PauseScreen: MonoBehaviour
         playerInputs = player.GetComponent<PlayerInput>();
     }
 
+    
     private void Update()
     {
         if (Keyboard.current?.capsLockKey.wasPressedThisFrame == true)
@@ -33,6 +34,7 @@ public class PauseScreen: MonoBehaviour
         }
     }
 
+    //Disable player interactions, freeze time in game, and unlock cursor
     void Pause()
     {
         Time.timeScale = 0f;
@@ -44,6 +46,7 @@ public class PauseScreen: MonoBehaviour
         GameIsPaused = true;
     }
 
+    //Enable player interactions, unfreeze time in game, and lock cursor
     public void Resume()
     {
         thirdPersonCamera.LockCameraPosition = false;
@@ -55,8 +58,7 @@ public class PauseScreen: MonoBehaviour
         GameIsPaused = false;
     }
 
-   
-
+   //Returns to main menu scene
     public void QuitLevel()
     {
         if(GameIsPaused == true)
