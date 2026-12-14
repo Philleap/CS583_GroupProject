@@ -53,7 +53,7 @@ namespace Omission.Player
 
         [Tooltip("Components to disable when the player dies, such as movement and input controllers.")]
         [SerializeField]
-        private Behaviour[] disableOnDeath;
+        private Behaviour[] disableOnDeath = Array.Empty<Behaviour>();
 
         /// <summary>
         /// Gets the player's configured maximum health.
@@ -145,7 +145,7 @@ namespace Omission.Player
     
             // Stop the Starter Assets locomotion state before disabling its controller.
             // Keep the Animator enabled so it can transition back to idle.
-            if (playerAnimator is not null)
+            if (playerAnimator != null)
             {
                 playerAnimator.SetFloat("Speed", 0f);
                 playerAnimator.SetFloat("MotionSpeed", 0f);
@@ -155,14 +155,17 @@ namespace Omission.Player
                 playerAnimator.SetBool("Grounded", true);
             }
     
-            foreach (Behaviour component in disableOnDeath)
+            if (disableOnDeath != null)
             {
-                if (component is not null && component != this)
+                foreach (Behaviour component in disableOnDeath)
                 {
-                    component.enabled = false;
+                    if (component != null && component != this)
+                    {
+                        component.enabled = false;
+                    }
                 }
             }
-    
+
             Died?.Invoke();
         }
     }
