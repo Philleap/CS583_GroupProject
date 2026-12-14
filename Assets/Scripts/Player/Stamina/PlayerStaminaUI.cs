@@ -31,8 +31,6 @@ namespace Omission.UI
             SyncStaminaBar();
         }
 
-        
-
         private void OnEnable()
         {
             if (staminaBarSlider == null)
