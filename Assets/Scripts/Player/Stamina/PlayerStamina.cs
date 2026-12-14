@@ -11,7 +11,7 @@ namespace Omission.Player
     /// </summary>
     [DisallowMultipleComponent]
     [RequireComponent(typeof(StarterAssetsInputs))]
-    [RequireComponent(typeof(ThirdPersonController))]
+    [RequireComponent(typeof(PlayerMovementController))]
     public sealed class PlayerStamina : MonoBehaviour
     {
         /// <summary>
@@ -60,12 +60,15 @@ namespace Omission.Player
         private float _currentStamina;
 
         private StarterAssetsInputs _input;
-        private ThirdPersonController _controller;
+
+        private PlayerMovementController _controller;
 
         private PlayerHealth _health;
 
         private float _originalSprintSpeed;
+
         private float _regenerationTimer;
+
         private bool _isExhausted;
 
         /// <summary>
@@ -90,7 +93,7 @@ namespace Omission.Player
         private void Awake()
         {
             _input = GetComponent<StarterAssetsInputs>();
-            _controller = GetComponent<ThirdPersonController>();
+            _controller = GetComponent<PlayerMovementController>();
             _health = GetComponent<PlayerHealth>();
 
             _originalSprintSpeed = _controller.SprintSpeed;
@@ -106,18 +109,6 @@ namespace Omission.Player
             if (_controller != null && _isExhausted)
             {
                 _controller.SprintSpeed = _controller.MoveSpeed;
-            }
-        }
-
-        /// <summary>
-        /// Restores the controller's original sprint speed when this
-        /// component is disabled.
-        /// </summary>
-        private void OnDisable()
-        {
-            if (_controller != null)
-            {
-                _controller.SprintSpeed = _originalSprintSpeed;
             }
         }
 
@@ -148,7 +139,7 @@ namespace Omission.Player
                     _currentStamina - sprintDrainRate * Time.deltaTime
                 );
 
-                if (_currentStamina != previousStamina)
+                if (!Mathf.Approximately(_currentStamina, previousStamina))
                 {
                     StaminaChanged?.Invoke(_currentStamina, maxStamina);
                 }
@@ -180,7 +171,7 @@ namespace Omission.Player
                     _currentStamina + regenerationRate * Time.deltaTime
                 );
 
-                if (_currentStamina != previousStamina)
+                if (!Mathf.Approximately(_currentStamina, previousStamina))
                 {
                     StaminaChanged?.Invoke(_currentStamina, maxStamina);
                 }
@@ -192,6 +183,18 @@ namespace Omission.Player
                 _currentStamina >= maxStamina * recoveryThreshold)
             {
                 Recover();
+            }
+        }
+
+        /// <summary>
+        /// Restores the controller's original sprint speed when this
+        /// component is disabled.
+        /// </summary>
+        private void OnDisable()
+        {
+            if (_controller != null)
+            {
+                _controller.SprintSpeed = _originalSprintSpeed;
             }
         }
 
