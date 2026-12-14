@@ -13,6 +13,7 @@ namespace Omission.Player
     /// Controls third-person locomotion, camera tracking, jumping and movement audio.
     /// </summary>
     [RequireComponent(typeof(CharacterController))]
+    [RequireComponent(typeof(StarterAssetsInputs))]
 #if ENABLE_INPUT_SYSTEM
     [RequireComponent(typeof(PlayerInput))]
 #endif
@@ -175,7 +176,7 @@ namespace Omission.Player
         /// </summary>
         private void Start()
         {
-            _cinemachineTargetYaw = CinemachineCameraTarget.transform.rotation.eulerAngles.y;
+
             
             _hasAnimator = TryGetComponent(out _animator);
             _controller = GetComponent<CharacterController>();
@@ -185,6 +186,27 @@ namespace Omission.Player
 #else
 			Debug.LogError( "Starter Assets package is missing dependencies. Please use Tools/Starter Assets/Reinstall Dependencies to fix it");
 #endif
+
+            if (CinemachineCameraTarget == null ||
+                _mainCamera == null ||
+                _controller == null ||
+                _input == null)
+            {
+                Debug.LogError("PlayerMovementController is missing required references.", this);
+                enabled = false;
+                return;
+            }
+
+#if ENABLE_INPUT_SYSTEM
+            if (_playerInput == null)
+            {
+                Debug.LogError("PlayerMovementController requires PlayerInput.", this);
+                enabled = false;
+                return;
+            }
+#endif
+
+            _cinemachineTargetYaw = CinemachineCameraTarget.transform.rotation.eulerAngles.y;
 
             AssignAnimationIDs();
 
