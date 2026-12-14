@@ -19,11 +19,17 @@ namespace Omission.Player
 
         private PlayerCombat _combat;
 
+        /// <summary>
+        /// Caches required components and initializes local state.
+        /// </summary>
         private void Awake()
         {
             _combat = GetComponent<PlayerCombat>();
         }
 
+        /// <summary>
+        /// Handles editor shortcuts for equipping, removing and replenishing weapons.
+        /// </summary>
         private void Update()
         {
             Keyboard keyboard = Keyboard.current;

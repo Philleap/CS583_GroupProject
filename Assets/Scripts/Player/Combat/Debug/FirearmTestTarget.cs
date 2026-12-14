@@ -15,11 +15,18 @@ namespace Omission.Player
         [SerializeField]
         private float _currentHealth;
 
+        /// <summary>
+        /// Initializes current health to the configured maximum.
+        /// </summary>
         private void Awake()
         {
             _currentHealth = maxHealth;
         }
 
+        /// <summary>
+        /// Applies valid damage to the test target and deactivates it when health reaches zero.
+        /// </summary>
+        /// <param name="amount">Requested amount.</param>
         public void TakeDamage(float amount)
         {
             if (amount <= 0f ||

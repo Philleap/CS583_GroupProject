@@ -38,8 +38,12 @@ namespace Omission.Player
         private bool drawDebugRays = false;
 
         private PlayerCombat _combat;
+
         private Animator _animator;
 
+        /// <summary>
+        /// Caches required components and initializes local state.
+        /// </summary>
         private void Awake()
         {
             _combat = GetComponent<PlayerCombat>();
@@ -53,6 +57,9 @@ namespace Omission.Player
             }
         }
 
+        /// <summary>
+        /// Updates camera or aiming transforms after regular frame updates.
+        /// </summary>
         private void LateUpdate()
         {
             Firearm firearm = _combat.EquippedFirearm;

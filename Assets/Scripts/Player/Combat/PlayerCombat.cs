@@ -20,7 +20,7 @@ namespace Omission.Player
         /// Raised whenever the player's aiming state changes.
         /// </summary>
         public event Action<bool> AimingChanged;
-        
+
         [Header("Combat")]
 
         [Tooltip("Camera used to determine the aiming direction.")]
@@ -38,15 +38,29 @@ namespace Omission.Player
         private Firearm startingWeaponPrefab;
 
         private PlayerHealth _health;
+
         private Firearm _equippedFirearm;
+
         private bool _isAiming;
 
+        /// <summary>
+        /// Currently equipped firearm, or null when unarmed.
+        /// </summary>
         public Firearm EquippedFirearm => _equippedFirearm;
 
+        /// <summary>
+        /// Whether a firearm is currently equipped.
+        /// </summary>
         public bool HasWeapon => _equippedFirearm != null;
 
+        /// <summary>
+        /// Whether the player is currently aiming.
+        /// </summary>
         public bool IsAiming => _isAiming;
 
+        /// <summary>
+        /// Caches required components and initializes local state.
+        /// </summary>
         private void Awake()
         {
             _health = GetComponent<PlayerHealth>();
@@ -56,7 +70,10 @@ namespace Omission.Player
                 aimCamera = Camera.main;
             }
         }
-        
+
+        /// <summary>
+        /// Restores active event subscriptions and component state.
+        /// </summary>
         private void OnEnable()
         {
             if (_health != null)
@@ -64,7 +81,10 @@ namespace Omission.Player
                 _health.Died += HandlePlayerDeath;
             }
         }
-        
+
+        /// <summary>
+        /// Completes initialization after Awake and OnEnable.
+        /// </summary>
         private void Start()
         {
             if (startingWeaponPrefab != null &&
@@ -77,6 +97,9 @@ namespace Omission.Player
             }
         }
 
+        /// <summary>
+        /// Processes reload, aim and fire input while combat is allowed.
+        /// </summary>
         private void Update()
         {
             if (_health is not null && _health.IsDead)
@@ -122,6 +145,9 @@ namespace Omission.Player
             }
         }
 
+        /// <summary>
+        /// Releases active subscriptions or resets component state.
+        /// </summary>
         private void OnDisable()
         {
             if (_health != null)
@@ -136,20 +162,14 @@ namespace Omission.Player
                 _equippedFirearm.CancelReload();
             }
         }
-        
-        private bool CanEquipWeapon()
-        {
-            return isActiveAndEnabled &&
-                   weaponSocket != null &&
-                   !HasWeapon &&
-                   (_health == null || !_health.IsDead);
-        }
-        
+
         /// <summary>
         /// Attaches an existing firearm instance to the player.
         /// The caller is responsible for preparing the instance
         /// for equipped use.
         /// </summary>
+        /// <param name="firearm">Firearm instance associated with this operation; null where supported.</param>
+        /// <returns>True if the instance was equipped; otherwise false.</returns>
         public bool EquipWeapon(Firearm firearm)
         {
             if (!CanEquipWeapon() ||
@@ -174,11 +194,13 @@ namespace Omission.Player
 
             return true;
         }
-        
+
         /// <summary>
         /// Instantiates and equips a weapon prefab.
         /// Returns false if the player cannot equip a weapon.
         /// </summary>
+        /// <param name="weaponPrefab">Firearm prefab asset to instantiate.</param>
+        /// <returns>True if the prefab was instantiated and equipped; otherwise false.</returns>
         public bool TryEquipWeaponPrefab(Firearm weaponPrefab)
         {
             if (!CanEquipWeapon() ||
@@ -205,12 +227,13 @@ namespace Omission.Player
 
             return true;
         }
-        
+
         /// <summary>
         /// Unequips and deactivates the current firearm.
         /// The caller receives the instance and is responsible
         /// for storing, destroying, or reactivating it.
         /// </summary>
+        /// <returns>The deactivated firearm instance, or null if unarmed.</returns>
         public Firearm UnequipWeapon()
         {
             if (!HasWeapon)
@@ -237,8 +260,21 @@ namespace Omission.Player
         }
 
         /// <summary>
+        /// Checks whether the player can accept a weapon in the current state.
+        /// </summary>
+        /// <returns>True when equipment is allowed.</returns>
+        private bool CanEquipWeapon()
+        {
+            return isActiveAndEnabled &&
+                   weaponSocket != null &&
+                   !HasWeapon &&
+                   (_health == null || !_health.IsDead);
+        }
+
+        /// <summary>
         /// Determines whether combat input is currently allowed.
         /// </summary>
+        /// <returns>True when combat input is allowed.</returns>
         private bool CanUseCombat()
         {
             return HasWeapon &&
@@ -261,7 +297,10 @@ namespace Omission.Player
 
             _equippedFirearm.Fire(ray, transform);
         }
-        
+
+        /// <summary>
+        /// Clears aiming and cancels any active reload on death.
+        /// </summary>
         private void HandlePlayerDeath()
         {
             SetAiming(false);
@@ -271,7 +310,11 @@ namespace Omission.Player
                 _equippedFirearm.CancelReload();
             }
         }
-        
+
+        /// <summary>
+        /// Updates aiming state and notifies listeners only when it changes.
+        /// </summary>
+        /// <param name="isAiming">New aiming state.</param>
         private void SetAiming(bool isAiming)
         {
             if (_isAiming == isAiming)

@@ -21,7 +21,7 @@ namespace Omission.Player
         /// Raised whenever a shot is successfully fired.
         /// </summary>
         public event Action Fired;
-        
+
         /// <summary>
         /// Raised when firing is attempted with an empty magazine.
         /// </summary>
@@ -41,7 +41,7 @@ namespace Omission.Player
         /// Raised when an active reload is cancelled.
         /// </summary>
         public event Action ReloadCancelled;
-        
+
         [Header("Firearm")]
 
         [Tooltip("Damage applied to a target per successful hit.")]
@@ -55,11 +55,11 @@ namespace Omission.Player
         [Tooltip("Layers that can be hit by the firearm.")]
         [SerializeField]
         private LayerMask hitLayers = ~0;
-        
+
         [Tooltip("Optional weapon reference point used for obstruction checks.")]
         [SerializeField]
         private Transform muzzle;
-        
+
         [Header("Ammunition")]
 
         [Tooltip("Maximum number of rounds in the magazine.")]
@@ -79,11 +79,11 @@ namespace Omission.Player
         [Tooltip("Minimum time between consecutive shots in seconds.")]
         [SerializeField, Min(0f)]
         private float fireCooldown = 0.35f;
-        
+
         [Tooltip("Minimum time between empty-magazine firing attempts.")]
         [SerializeField, Min(0f)]
         private float dryFireCooldown = 0.25f;
-        
+
         [Header("Reloading")]
 
         [Tooltip("Time required to reload the firearm in seconds.")]
@@ -97,38 +97,72 @@ namespace Omission.Player
 
         [SerializeField]
         private int _reserveAmmo;
-        
+
         [SerializeField]
         private bool _isReloading;
 
         private float _reloadCompletionTime;
 
         private float _nextFireTime;
-        
+
         private float _nextDryFireTime;
-        
+
         private readonly RaycastHit[] _raycastBuffer =
             new RaycastHit[32];
 
+        /// <summary>
+        /// Configured damage per successful hit.
+        /// </summary>
         public float Damage => damage;
+
+        /// <summary>
+        /// Maximum firing distance.
+        /// </summary>
         public float Range => range;
 
+        /// <summary>
+        /// Optional muzzle transform used for obstruction checks and aiming alignment.
+        /// </summary>
         public Transform Muzzle => muzzle;
-        
+
+        /// <summary>
+        /// Maximum number of rounds in the magazine.
+        /// </summary>
         public int MagazineCapacity => magazineCapacity;
 
+        /// <summary>
+        /// Number of rounds currently loaded.
+        /// </summary>
         public int CurrentMagazineAmmo => _currentMagazineAmmo;
 
+        /// <summary>
+        /// Number of spare rounds available for reloading.
+        /// </summary>
         public int ReserveAmmo => _reserveAmmo;
 
+        /// <summary>
+        /// Minimum interval between accepted shots.
+        /// </summary>
         public float FireCooldown => fireCooldown;
 
+        /// <summary>
+        /// Whether the magazine contains no rounds.
+        /// </summary>
         public bool IsMagazineEmpty => _currentMagazineAmmo <= 0;
-        
+
+        /// <summary>
+        /// Configured reload duration in seconds.
+        /// </summary>
         public float ReloadDuration => reloadDuration;
 
+        /// <summary>
+        /// Whether a reload is currently active.
+        /// </summary>
         public bool IsReloading => _isReloading;
 
+        /// <summary>
+        /// Whether the firearm currently meets all reload requirements.
+        /// </summary>
         public bool CanReload =>
             isActiveAndEnabled &&
             !_isReloading &&
@@ -136,13 +170,19 @@ namespace Omission.Player
             _reserveAmmo > 0 &&
             Time.timeScale > 0f;
 
+        /// <summary>
+        /// Whether the firearm currently meets all successful-shot requirements.
+        /// </summary>
         public bool CanFire =>
             isActiveAndEnabled &&
             !_isReloading &&
             !IsMagazineEmpty &&
             Time.timeScale > 0f &&
             Time.time >= _nextFireTime;
-        
+
+        /// <summary>
+        /// Caches required components and initializes local state.
+        /// </summary>
         private void Awake()
         {
             _currentMagazineAmmo = Mathf.Clamp(
@@ -153,7 +193,10 @@ namespace Omission.Player
 
             _reserveAmmo = Mathf.Max(0, startingReserveAmmo);
         }
-        
+
+        /// <summary>
+        /// Completes an active reload when its scheduled completion time is reached.
+        /// </summary>
         private void Update()
         {
             if (_isReloading &&
@@ -163,15 +206,23 @@ namespace Omission.Player
             }
         }
 
+        /// <summary>
+        /// Releases active subscriptions or resets component state.
+        /// </summary>
         private void OnDisable()
         {
             CancelReload();
         }
-        
+
         /// <summary>
         /// Resolves the intended target of a camera aiming ray,
         /// ignoring colliders belonging to the firearm's owner.
         /// </summary>
+        /// <param name="ray">Camera or firing ray used for the query.</param>
+        /// <param name="owner">Owner transform whose hierarchy is excluded from hit detection.</param>
+        /// <param name="cameraHit">Whether the camera ray hit an eligible collider.</param>
+        /// <param name="aimHit">Hit information returned by the camera query.</param>
+        /// <returns>Hit position, or the point at maximum range if no eligible collider is hit.</returns>
         public Vector3 GetAimPoint(
             Ray ray,
             Transform owner,
@@ -194,6 +245,8 @@ namespace Omission.Player
         /// Fires along the supplied ray, ignoring colliders
         /// belonging to the weapon's owner.
         /// </summary>
+        /// <param name="ray">Camera or firing ray used for the query.</param>
+        /// <param name="owner">Owner transform whose hierarchy is excluded from hit detection.</param>
         public void Fire(Ray ray, Transform owner)
         {
             if (!CanFire)
@@ -299,28 +352,7 @@ namespace Omission.Player
                 Debug.Log("Firearm missed.");
             }
         }
-        
-        /// <summary>
-        /// Provides feedback for an eligible firing attempt
-        /// when the magazine is empty.
-        /// </summary>
-        private void TryDryFire()
-        {
-            if (!isActiveAndEnabled ||
-                _isReloading ||
-                !IsMagazineEmpty ||
-                Time.timeScale <= 0f ||
-                Time.time < _nextFireTime ||
-                Time.time < _nextDryFireTime)
-            {
-                return;
-            }
 
-            _nextDryFireTime = Time.time + dryFireCooldown;
-
-            DryFired?.Invoke();
-        }
-        
         /// <summary>
         /// Begins reloading if the magazine has available space
         /// and reserve ammunition is available.
@@ -344,7 +376,72 @@ namespace Omission.Player
                 CompleteReload();
             }
         }
-        
+
+        /// <summary>
+        /// Cancels an active reload without transferring ammunition.
+        /// </summary>
+        public void CancelReload()
+        {
+            if (!_isReloading)
+            {
+                return;
+            }
+
+            _isReloading = false;
+            _reloadCompletionTime = 0f;
+            
+            ReloadCancelled?.Invoke();
+
+            Debug.Log("Reload cancelled.");
+        }
+
+        /// <summary>
+        /// Adds ammunition to the firearm's reserve.
+        /// Returns whether ammunition was successfully added.
+        /// </summary>
+        /// <param name="amount">Requested amount.</param>
+        /// <returns>True if reserve ammunition was added.</returns>
+        public bool AddReserveAmmo(int amount)
+        {
+            if (amount <= 0 ||
+                amount > int.MaxValue - _reserveAmmo)
+            {
+                return false;
+            }
+
+            _reserveAmmo += amount;
+
+            NotifyAmmoChanged();
+
+            Debug.Log(
+                $"Added {amount} reserve rounds. " +
+                $"Reserve: {_reserveAmmo}"
+            );
+
+            return true;
+        }
+
+        /// <summary>
+        /// Provides feedback for an eligible firing attempt
+        /// when the magazine is empty.
+        /// </summary>
+        private void TryDryFire()
+        {
+            if (!isActiveAndEnabled ||
+                _isReloading ||
+                !IsMagazineEmpty ||
+                Time.timeScale <= 0f ||
+                Time.time < _nextFireTime ||
+                Time.time < _nextDryFireTime)
+            {
+                return;
+            }
+
+            _nextDryFireTime = Time.time + dryFireCooldown;
+
+            DryFired?.Invoke();
+        }
+
         /// <summary>
         /// Transfers available reserve ammunition into the magazine
         /// without exceeding its configured capacity.
@@ -373,49 +470,10 @@ namespace Omission.Player
                 $"| Reserve: {_reserveAmmo}"
             );
         }
-        
+
         /// <summary>
-        /// Cancels an active reload without transferring ammunition.
+        /// Publishes the current magazine and reserve ammunition counts.
         /// </summary>
-        public void CancelReload()
-        {
-            if (!_isReloading)
-            {
-                return;
-            }
-
-            _isReloading = false;
-            _reloadCompletionTime = 0f;
-            
-            ReloadCancelled?.Invoke();
-
-            Debug.Log("Reload cancelled.");
-        }
-        
-        /// <summary>
-        /// Adds ammunition to the firearm's reserve.
-        /// Returns whether ammunition was successfully added.
-        /// </summary>
-        public bool AddReserveAmmo(int amount)
-        {
-            if (amount <= 0 ||
-                amount > int.MaxValue - _reserveAmmo)
-            {
-                return false;
-            }
-
-            _reserveAmmo += amount;
-
-            NotifyAmmoChanged();
-
-            Debug.Log(
-                $"Added {amount} reserve rounds. " +
-                $"Reserve: {_reserveAmmo}"
-            );
-
-            return true;
-        }
-        
         private void NotifyAmmoChanged()
         {
             AmmoChanged?.Invoke(
@@ -423,11 +481,16 @@ namespace Omission.Player
                 _reserveAmmo
             );
         }
-        
+
         /// <summary>
         /// Finds the nearest collider that does not belong to the owner.
         /// Uses a reusable buffer to avoid allocations during normal aiming.
         /// </summary>
+        /// <param name="ray">Camera or firing ray used for the query.</param>
+        /// <param name="distance">Maximum query distance.</param>
+        /// <param name="owner">Owner transform whose hierarchy is excluded from hit detection.</param>
+        /// <param name="result">Nearest eligible hit, if one exists.</param>
+        /// <returns>True if an eligible collider was found.</returns>
         private bool TryGetFirstHit(
             Ray ray,
             float distance,
@@ -486,10 +549,11 @@ namespace Omission.Player
 
             return found;
         }
-        
+
         /// <summary>
         /// Processes the first valid collision detected by a shot.
         /// </summary>
+        /// <param name="hit">Collision information for the accepted hit.</param>
         private void ProcessHit(RaycastHit hit)
         {
             IDamageable target = hit.collider.GetComponentInParent<IDamageable>();

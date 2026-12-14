@@ -12,11 +12,29 @@ namespace Omission.Player
     [RequireComponent(typeof(PlayerMovementController))]
     public sealed class PlayerCombatAnimation : MonoBehaviour
     {
+        private static readonly int AimPitchHash =
+            Animator.StringToHash("AimPitch");
+
+        private static readonly int IsAimingHash =
+            Animator.StringToHash("IsAiming");
+
+        private static readonly int FireHash =
+            Animator.StringToHash("Fire");
+
+        private static readonly int FireAnimationSpeedHash =
+            Animator.StringToHash("FireAnimationSpeed");
+
+        private static readonly int IsReloadingHash =
+            Animator.StringToHash("IsReloading");
+
+        private static readonly int ReloadAnimationSpeedHash =
+            Animator.StringToHash("ReloadAnimationSpeed");
+
         [Header("Animation Configuration")]
 
         [SerializeField]
         private string combatLayerName = "Combat";
-        
+
         [SerializeField]
         private string recoilLayerName = "Recoil";
 
@@ -27,7 +45,7 @@ namespace Omission.Player
         [Tooltip("Speed at which the combat layer blends in and out.")]
         [SerializeField, Min(0.1f)]
         private float layerBlendSpeed = 8f;
-        
+
         [Header("Firing Animation")]
 
         [Tooltip("Animation clip used by the firing state.")]
@@ -37,41 +55,32 @@ namespace Omission.Player
         [Tooltip("Time reserved for firing animation transitions.")]
         [SerializeField, Min(0f)]
         private float fireTransitionAllowance = 0.1f;
-        
+
         [Header("Reload Animation")]
 
         [Tooltip("Animation clip used by the reload state.")]
         [SerializeField]
         private AnimationClip reloadClip;
 
-        private static readonly int AimPitchHash =
-            Animator.StringToHash("AimPitch");
-
-        private static readonly int IsAimingHash =
-            Animator.StringToHash("IsAiming");
-        
-        private static readonly int FireHash =
-            Animator.StringToHash("Fire");
-        
-        private static readonly int FireAnimationSpeedHash =
-            Animator.StringToHash("FireAnimationSpeed");
-        
-        private static readonly int IsReloadingHash =
-            Animator.StringToHash("IsReloading");
-
-        private static readonly int ReloadAnimationSpeedHash =
-            Animator.StringToHash("ReloadAnimationSpeed");
-
         private Animator _animator;
+
         private PlayerCombat _combat;
+
         private Firearm _subscribedFirearm;
+
         private PlayerMovementController _movement;
+
         private PlayerHealth _health;
 
         private int _combatLayerIndex;
+
         private int _recoilLayerIndex;
+
         private float _targetLayerWeight;
 
+        /// <summary>
+        /// Caches required components and initializes local state.
+        /// </summary>
         private void Awake()
         {
             _animator = GetComponent<Animator>();
@@ -104,6 +113,9 @@ namespace Omission.Player
             }
         }
 
+        /// <summary>
+        /// Restores active event subscriptions and component state.
+        /// </summary>
         private void OnEnable()
         {
             _combat.WeaponChanged += HandleWeaponChanged;
@@ -117,17 +129,26 @@ namespace Omission.Player
             SynchronizeState();
         }
 
+        /// <summary>
+        /// Completes initialization after Awake and OnEnable.
+        /// </summary>
         private void Start()
         {
             SynchronizeState();
         }
 
+        /// <summary>
+        /// Updates combat layer blending and directional aim pitch.
+        /// </summary>
         private void Update()
         {
             UpdateLayerWeight();
             UpdateAimPitch();
         }
 
+        /// <summary>
+        /// Releases active subscriptions or resets component state.
+        /// </summary>
         private void OnDisable()
         {
             _combat.WeaponChanged -= HandleWeaponChanged;
@@ -149,10 +170,11 @@ namespace Omission.Player
                 _animator.SetBool(IsReloadingHash, false);
             }
         }
-        
+
         /// <summary>
         /// Updates event subscriptions when the equipped firearm changes.
         /// </summary>
+        /// <param name="firearm">Firearm instance associated with this operation; null where supported.</param>
         private void SubscribeToFirearm(Firearm firearm)
         {
             if (_subscribedFirearm != null)
@@ -174,6 +196,9 @@ namespace Omission.Player
             }
         }
 
+        /// <summary>
+        /// Synchronizes animation parameters and layer weight with current combat state.
+        /// </summary>
         private void SynchronizeState()
         {
             HandleWeaponChanged(_combat.EquippedFirearm);
@@ -185,6 +210,10 @@ namespace Omission.Player
             );
         }
 
+        /// <summary>
+        /// Updates firearm subscriptions and animation state for the new equipment.
+        /// </summary>
+        /// <param name="firearm">Firearm instance associated with this operation; null where supported.</param>
         private void HandleWeaponChanged(Firearm firearm)
         {
             SubscribeToFirearm(firearm);
@@ -207,6 +236,10 @@ namespace Omission.Player
                 firearm != null && !isDead ? 1f : 0f;
         }
 
+        /// <summary>
+        /// Synchronizes this component with the new aiming state.
+        /// </summary>
+        /// <param name="isAiming">New aiming state.</param>
         private void HandleAimingChanged(bool isAiming)
         {
             _animator.SetBool(
@@ -215,7 +248,7 @@ namespace Omission.Player
                 (_health is null || !_health.IsDead)
             );
         }
-        
+
         /// <summary>
         /// Plays the firing animation after an accepted shot.
         /// </summary>
@@ -239,7 +272,7 @@ namespace Omission.Player
 
             _animator.SetTrigger(FireHash);
         }
-        
+
         /// <summary>
         /// Starts the reload animation when the firearm begins reloading.
         /// </summary>
@@ -273,6 +306,9 @@ namespace Omission.Player
             _animator.SetBool(IsReloadingHash, false);
         }
 
+        /// <summary>
+        /// Clears combat animation state when the player dies.
+        /// </summary>
         private void HandleDeath()
         {
             _targetLayerWeight = 0f;
@@ -283,7 +319,7 @@ namespace Omission.Player
             CancelRecoil();
             _animator.SetBool(IsReloadingHash, false);
         }
-        
+
         /// <summary>
         /// Cancels pending and active additive recoil.
         /// </summary>
@@ -308,6 +344,9 @@ namespace Omission.Player
             );
         }
 
+        /// <summary>
+        /// Blends the combat layer toward its target weight.
+        /// </summary>
         private void UpdateLayerWeight()
         {
             float currentWeight =
@@ -325,6 +364,9 @@ namespace Omission.Player
             );
         }
 
+        /// <summary>
+        /// Normalizes camera pitch and updates the directional aiming parameter.
+        /// </summary>
         private void UpdateAimPitch()
         {
             float normalizedPitch = 0f;
@@ -360,7 +402,7 @@ namespace Omission.Player
                 Time.deltaTime
             );
         }
-        
+
         /// <summary>
         /// Synchronizes firing animation speed with the equipped
         /// firearm's configured cooldown.
@@ -387,7 +429,7 @@ namespace Omission.Player
                 animationSpeed
             );
         }
-        
+
         /// <summary>
         /// Synchronizes reload animation playback with the firearm's
         /// configured reload duration.
