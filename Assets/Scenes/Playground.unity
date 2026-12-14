@@ -795,6 +795,10 @@ PrefabInstance:
       propertyPath: m_Name
       value: PlayerArmature
       objectReference: {fileID: 0}
+    - target: {fileID: 4416926081852918481, guid: 64dce48905ffd9b4293e595fa6941544, type: 3}
+      propertyPath: m_TagString
+      value: Player
+      objectReference: {fileID: 0}
     - target: {fileID: 4416926081852918490, guid: 64dce48905ffd9b4293e595fa6941544, type: 3}
       propertyPath: MoveSpeed
       value: 1.8
@@ -827,6 +831,9 @@ PrefabInstance:
     - targetCorrespondingSourceObject: {fileID: 4416926081852918481, guid: 64dce48905ffd9b4293e595fa6941544, type: 3}
       insertIndex: -1
       addedObject: {fileID: 1778381467}
+    - targetCorrespondingSourceObject: {fileID: 4416926081852918481, guid: 64dce48905ffd9b4293e595fa6941544, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 1778381469}
   m_SourcePrefab: {fileID: 100100000, guid: 64dce48905ffd9b4293e595fa6941544, type: 3}
 --- !u!114 &1762682259 stripped
 MonoBehaviour:
@@ -933,6 +940,40 @@ MonoBehaviour:
   regenerationDelay: 1.5
   recoveryThreshold: 0.25
   _currentStamina: 0
+--- !u!114 &1778381469
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1778381454}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a610053c0ab36377f9d00221e284b7f1, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Omission.Player.PlayerMovementController
+  MoveSpeed: 2
+  SprintSpeed: 5.335
+  RotationSmoothTime: 0.12
+  SpeedChangeRate: 10
+  LandingAudioClip: {fileID: 0}
+  FootstepAudioClips: []
+  FootstepAudioVolume: 0.5
+  JumpHeight: 1.2
+  Gravity: -15
+  JumpTimeout: 0.5
+  FallTimeout: 0.15
+  Grounded: 1
+  GroundedOffset: -0.14
+  GroundedRadius: 0.28
+  GroundLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  CinemachineCameraTarget: {fileID: 0}
+  TopClamp: 70
+  BottomClamp: -30
+  CameraAngleOverride: 0
+  LockCameraPosition: 0
 --- !u!1 &880000000000000001
 GameObject:
   m_ObjectHideFlags: 0
@@ -1402,6 +1443,10 @@ PrefabInstance:
       propertyPath: m_Name
       value: Stamina Bar
       objectReference: {fileID: 0}
+    - target: {fileID: 4754549427369498573, guid: 652975a49b74c5846bf7a4b5cd9766c7, type: 3}
+      propertyPath: staminaBarSlider
+      value: 
+      objectReference: {fileID: 8557165799104365211}
     - target: {fileID: 6175938947851104265, guid: 652975a49b74c5846bf7a4b5cd9766c7, type: 3}
       propertyPath: m_Pivot.x
       value: 0
@@ -1880,6 +1925,17 @@ RectTransform:
   m_CorrespondingSourceObject: {fileID: 6175938947851104265, guid: 652975a49b74c5846bf7a4b5cd9766c7, type: 3}
   m_PrefabInstance: {fileID: 2494386748855826989}
   m_PrefabAsset: {fileID: 0}
+--- !u!114 &8557165799104365211 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 6926192561842280133, guid: 652975a49b74c5846bf7a4b5cd9766c7, type: 3}
+  m_PrefabInstance: {fileID: 2494386748855826989}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 67db9e8f0e2ae9c40bc1e2b64352a6b4, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Slider
 --- !u!1660057539 &9223372036854775807
 SceneRoots:
   m_ObjectHideFlags: 0

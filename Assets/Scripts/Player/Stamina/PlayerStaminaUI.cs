@@ -10,32 +10,57 @@ namespace Omission.UI
         private Slider staminaBarSlider;
         private PlayerStamina stamina;
         private GameObject player;
+        private bool hasStarted = false;
 
         //Initialize slider with initial stamina values
-        void Start()
+        private void Start()
         {
-            staminaBarSlider.minValue = 0;
-            staminaBarSlider.maxValue = stamina.MaxStamina;
-            staminaBarSlider.value = stamina.CurrentStamina;
+            hasStarted = true;
+
+            if (staminaBarSlider == null)
+            {
+                Debug.LogWarning("Slider not assigned.");
+                return;
+            }
+            if (stamina == null)
+            {
+                Debug.LogWarning("Failed to obtain PlayerStamina component.");
+                return;
+            }
+
+            SyncStaminaBar();
         }
+
+        
 
         private void OnEnable()
         {
+            if (staminaBarSlider == null)
+            {
+                Debug.LogWarning("Slider not assigned.");
+                return;
+            }
+
             player = GameObject.FindGameObjectWithTag("Player");
             if (player == null)
             {
-                Debug.LogWarning("Error: Failed to find Player GameObject.");
+                Debug.LogWarning("Failed to find Player GameObject.");
                 return;
             }
 
             stamina = player.GetComponent<PlayerStamina>();
             if (stamina == null)
             {
-                Debug.LogWarning("Error: Failed to obtain PlayerStamina Component.");
+                Debug.LogWarning("Failed to obtain PlayerStamina component.");
                 return;
             }
 
             stamina.StaminaChanged += ChangeStaminaBar;
+            if (hasStarted == true)
+            {
+                SyncStaminaBar();
+            }
+            
         }
 
         private void OnDisable()
@@ -48,9 +73,21 @@ namespace Omission.UI
             stamina.StaminaChanged -= ChangeStaminaBar;
         }
 
+        //Initialize slider with values from PlayerStamina
+        private void SyncStaminaBar()
+        {
+            staminaBarSlider.minValue = 0;
+            staminaBarSlider.maxValue = stamina.MaxStamina;
+            staminaBarSlider.value = stamina.CurrentStamina;
+        }
+
         //Updates stamina bar to display current player stamina
         private void ChangeStaminaBar(float staminaCurrent, float staminaMax)
         {
+            if (staminaBarSlider == null)
+            {
+                return;
+            }
             staminaBarSlider.maxValue = staminaMax;
             staminaBarSlider.value = staminaCurrent;
         }
