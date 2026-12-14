@@ -245,7 +245,7 @@ namespace Omission.Player
             _animator.SetBool(
                 IsAimingHash,
                 isAiming && _combat.HasWeapon &&
-                (_health is null || !_health.IsDead)
+                (_health == null || !_health.IsDead)
             );
         }
 
@@ -372,7 +372,7 @@ namespace Omission.Player
             float normalizedPitch = 0f;
 
             if (_combat.IsAiming &&
-                (_health is null || !_health.IsDead))
+                (_health == null || !_health.IsDead))
             {
                 float pitch = _movement.CameraPitch;
 

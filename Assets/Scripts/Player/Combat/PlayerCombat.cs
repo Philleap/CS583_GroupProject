@@ -102,7 +102,7 @@ namespace Omission.Player
         /// </summary>
         private void Update()
         {
-            if (_health is not null && _health.IsDead)
+            if (_health != null && _health.IsDead)
             {
                 SetAiming(false);
 
@@ -279,8 +279,8 @@ namespace Omission.Player
         {
             return HasWeapon &&
                    _equippedFirearm.isActiveAndEnabled &&
-                   aimCamera is not null &&
-                   (_health is null || !_health.IsDead) &&
+                   aimCamera != null &&
+                   (_health == null || !_health.IsDead) &&
                    Time.timeScale > 0f &&
                    Cursor.lockState == CursorLockMode.Locked;
         }

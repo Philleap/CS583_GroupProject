@@ -556,11 +556,22 @@ namespace Omission.Player
         /// <param name="hit">Collision information for the accepted hit.</param>
         private void ProcessHit(RaycastHit hit)
         {
-            IDamageable target = hit.collider.GetComponentInParent<IDamageable>();
+            Collider hitCollider = hit.collider;
+            if (hitCollider == null)
+            {
+                return;
+            }
 
-            target?.TakeDamage(damage);
+            string hitName = hitCollider.name;
+            IDamageable target = hitCollider.GetComponentInParent<IDamageable>();
 
-            Debug.Log($"Firearm hit: {hit.collider.name}");
+            if (target != null &&
+                (!(target is UnityEngine.Object unityTarget) || unityTarget != null))
+            {
+                target.TakeDamage(damage);
+            }
+
+            Debug.Log($"Firearm hit: {hitName}");
         }
     }
 }

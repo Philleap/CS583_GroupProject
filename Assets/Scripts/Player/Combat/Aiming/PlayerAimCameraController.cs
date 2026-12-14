@@ -67,7 +67,7 @@ namespace Omission.Player
         /// <param name="isAiming">New aiming state.</param>
         private void HandleAimingChanged(bool isAiming)
         {
-            if (followCamera is null || aimCamera is null)
+            if (followCamera == null || aimCamera == null)
             {
                 return;
             }
