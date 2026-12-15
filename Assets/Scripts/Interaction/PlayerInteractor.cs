@@ -9,7 +9,6 @@ public class PlayerInteractor : MonoBehaviour
     [SerializeField] private Key throwKey = Key.None; 
     private Interactable current;
     
-    // Start is called once before the first execution of Update after the MonoBehaviour is created
     void Start()
     {
         if (playerCamera == null) playerCamera = Camera.main;
