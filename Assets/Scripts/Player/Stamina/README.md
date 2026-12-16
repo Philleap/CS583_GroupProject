@@ -4,7 +4,7 @@ The player stamina system manages sprinting, stamina consumption, regeneration, 
 
 ## Setup
 
-Add `PlayerStamina` to the player GameObject in the scene. The player must also have `ThirdPersonController` and `StarterAssetsInputs`. The component automatically retrieves these references.
+Add `PlayerStamina` to the player GameObject in the scene. The player must also have `PlayerMovementController` and `StarterAssetsInputs`. The component automatically retrieves these references.
 
 In the Inspector, configure **Max Stamina** (100 by default), **Sprint Drain Rate** (20), **Regeneration Rate** (15), **Regeneration Delay** (1.5 seconds), and **Recovery Threshold** (0.25, or 25% of maximum stamina).
 
@@ -46,12 +46,16 @@ The Console displays stamina changes, exhaustion notifications, and recovery not
 
 The existing `PlayerHealthDebug` component can be used to simulate damage and death during integration testing.
 
-Remove the stamina debug component from gameplay prefabs or final scenes.
+Keep the stamina debug component disabled in production prefabs and enable it only for testing.
 
 ## Current limitations
 
 Stamina consumption is based on sprint and movement input rather than actual character velocity. As a result, attempting to sprint against an obstacle can still consume stamina.
 
-Sprint restrictions are implemented by temporarily setting `ThirdPersonController.SprintSpeed` to the walking speed. This assumes no other gameplay system modifies sprint speed at runtime.
+Sprint restrictions are implemented by temporarily setting `PlayerMovementController.SprintSpeed` to the walking speed. This assumes no other gameplay system modifies sprint speed at runtime.
 
 The stamina HUD and visual exhaustion effects are not implemented as part of this feature. They can use the existing stamina properties and events when those systems are added.
+
+## Integration
+
+Use the configured [player prefab](../../../Prefabs/Player/README.md) and initialize HUD values from the public properties after Awake. Subscribe and unsubscribe to events with the consumer lifecycle.
