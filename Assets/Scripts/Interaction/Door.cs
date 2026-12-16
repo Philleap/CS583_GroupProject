@@ -24,10 +24,10 @@ public class Door : MonoBehaviour, Interactable
             transform.localRotation, targetRotation, speed * Time.deltaTime);
     }
 
-    public string GetPrompt()
+    public string GetPrompt(string keyName)
     {
         if (isLocked) return "Locked";
-        return isOpen ? "Press E to close" : "Press E to open";
+        return isOpen ? $"Press {keyName} to close" : $"Press {keyName} to open";
     }
 
     public void Interact(GameObject interactor)

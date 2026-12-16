@@ -10,32 +10,55 @@ namespace Omission.UI
         private Slider healthBarSlider;
         private PlayerHealth health;
         private GameObject player;
+        private bool hasStarted = false;
 
         //Initialize slider with initial health values
-        void Start()
+        private void Start()
         {
-            healthBarSlider.minValue = 0;
-            healthBarSlider.maxValue = health.MaxHealth;
-            healthBarSlider.value = health.CurrentHealth;
+            hasStarted = true;
+
+            if (healthBarSlider == null)
+            {
+                Debug.LogWarning("Slider not assigned.");
+                return;
+            }
+            if (health == null)
+            {
+                Debug.LogWarning("Failed to obtain PlayerHealth component.");
+                return;
+            }
+
+            SyncHealthBar();
         }
 
         private void OnEnable()
         {
+            if (healthBarSlider == null)
+            {
+                Debug.LogWarning("Slider not assigned");
+                return;
+            }
+
             player = GameObject.FindGameObjectWithTag("Player");
             if (player == null)
             {
-                Debug.LogWarning("Error: Failed to find Player GameObject.");
+                Debug.LogWarning("Failed to find Player GameObject.");
                 return;
             }
 
             health = player.GetComponent<PlayerHealth>();
             if(health == null)
             {
-                Debug.LogWarning("Error: Failed to obtain PlayerHealth Component.");
+                Debug.LogWarning("Failed to obtain PlayerHealth component.");
                 return;
             }
-
+            
             health.HealthChanged += ChangeHealthBar;
+            if (hasStarted == true)
+            {
+                SyncHealthBar();
+            }
+            
         }
 
         private void OnDisable()
@@ -48,9 +71,21 @@ namespace Omission.UI
             health.HealthChanged -= ChangeHealthBar;
         }
 
+        //Initialize slider with values from PlayerHealth
+        private void SyncHealthBar()
+        {
+            healthBarSlider.minValue = 0;
+            healthBarSlider.maxValue = health.MaxHealth;
+            healthBarSlider.value = health.CurrentHealth;
+        }
+
         //Updates health bar to display current player health
         private void ChangeHealthBar(float healthCurrent, float healthMax)
         {
+            if (healthBarSlider == null)
+            {
+                return;
+            }
             healthBarSlider.maxValue = healthMax;
             healthBarSlider.value = healthCurrent;
         }

@@ -4,7 +4,7 @@ The player health system handles taking damage, healing, and dying. It is separa
 
 ## Setup
 
-Add `PlayerHealth` to the player GameObject in the scene. In the Inspector, set **Max Health** (100 by default), assign the character's **Animator**, and add `ThirdPersonController` and `StarterAssetsInputs` to **Disable On Death**. Leave the Animator enabled so the character can return to idle when health reaches zero.
+Add `PlayerHealth` to the player GameObject in the scene. In the Inspector, set **Max Health** (100 by default), assign the character's **Animator**, and add `PlayerMovementController` and `StarterAssetsInputs` to **Disable On Death**. Leave the Animator enabled so the character can return to idle when health reaches zero.
 
 Health starts at the configured maximum whenever the scene starts. The current value is visible in the Inspector during Play Mode.
 
@@ -32,10 +32,15 @@ The system was tested in `SurvivalTest.unity`. Add `PlayerHealthDebug` to the sa
 - **H:** Take the configured damage amount (25 by default).
 - **J:** Heal by the configured amount (25 by default).
 
-The Console displays the health updates and event notifications. Testing covers normal damage and healing, health limits, lethal damage, ignored actions after death, and scene restarts. Remove the debug component from gameplay prefabs or final scenes.
+The Console displays the health updates and event notifications. Testing covers normal damage and healing, health limits, lethal damage, ignored actions after death, and scene restarts. Keep the debug component disabled in production prefabs and enable it only for testing.
 
 ## Current limitations
 
 Death stops the player controller and resets the movement animation, but a player who dies in midair remains suspended because gravity is also handled by the disabled controller. This is deferred for now.
 
-Death animations, respawning, the health HUD, are not implemented as part of this feature. They can use the existing health methods and events when those systems are added.
+Death animations, respawning, and the health HUD are not implemented as part of this feature. They can use the existing health methods and events when those systems are added.
+
+
+## Integration
+
+Use the configured [player prefab](../../../Prefabs/Player/README.md) and initialize HUD values from the public properties after Awake. Subscribe and unsubscribe to events with the consumer lifecycle.
