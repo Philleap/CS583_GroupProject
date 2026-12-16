@@ -77,7 +77,7 @@ public class PauseScreen: MonoBehaviour
     }
 
     //Disable player interactions, freeze time in game, and unlock cursor
-    void Pause()
+    public void Pause()
     {
         if (GameIsPaused == true)
         {
