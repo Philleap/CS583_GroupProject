@@ -881,27 +881,6 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!1 &1177449622 stripped
-GameObject:
-  m_CorrespondingSourceObject: {fileID: 6858226634278302245, guid: 213cc467a4b5cc149a5253a5a97e87bd, type: 3}
-  m_PrefabInstance: {fileID: 1915584605}
-  m_PrefabAsset: {fileID: 0}
---- !u!114 &1177449623
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1177449622}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: d1f6cb3ca6970e4449b5af7f042bee4e, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::Enemy_Pathfinding
-  movePositionTransform: {fileID: 612394075}
-  playerTransform: {fileID: 515896003}
-  sightRange: 15
-  fieldOfView: 90
 --- !u!1 &1904615720
 GameObject:
   m_ObjectHideFlags: 0
@@ -1087,13 +1066,22 @@ PrefabInstance:
       propertyPath: m_Name
       value: Enemy
       objectReference: {fileID: 0}
+    - target: {fileID: 5204001800341158801, guid: 213cc467a4b5cc149a5253a5a97e87bd, type: 3}
+      propertyPath: playerTransform
+      value: 
+      objectReference: {fileID: 515896003}
+    - target: {fileID: 5204001800341158801, guid: 213cc467a4b5cc149a5253a5a97e87bd, type: 3}
+      propertyPath: sightRange
+      value: 15
+      objectReference: {fileID: 0}
+    - target: {fileID: 5204001800341158801, guid: 213cc467a4b5cc149a5253a5a97e87bd, type: 3}
+      propertyPath: fieldOfView
+      value: 90
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
-    m_AddedComponents:
-    - targetCorrespondingSourceObject: {fileID: 6858226634278302245, guid: 213cc467a4b5cc149a5253a5a97e87bd, type: 3}
-      insertIndex: -1
-      addedObject: {fileID: 1177449623}
+    m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: 213cc467a4b5cc149a5253a5a97e87bd, type: 3}
 --- !u!1660057539 &9223372036854775807
 SceneRoots:
