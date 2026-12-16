@@ -5,7 +5,7 @@ public class MainMenu : MonoBehaviour
 {
     public void PlayGame()
     {
-        SceneManager.LoadSceneAsync("Test-Level");
+        SceneManager.LoadSceneAsync("Playground");
         Cursor.lockState = CursorLockMode.Locked;
         Cursor.visible = false;
     }
