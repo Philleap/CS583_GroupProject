@@ -88,6 +88,10 @@ public class PauseScreen: MonoBehaviour
             Debug.LogWarning("One or more references are currently missing; failed to pause game.");
             return;
         }
+        if (playerHealth.IsDead == true)
+        {
+            return;
+        }
 
         movementController.LockCameraPosition = true;
         Cursor.lockState = CursorLockMode.None;
