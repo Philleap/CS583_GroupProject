@@ -68,7 +68,7 @@ public class PlayerInteractor : MonoBehaviour
     }
     public string CurrentPrompt => enabled && current != null ? current.GetPrompt(interactKey.ToString()) : null;
 
-     private void OnGUI()
+    private void OnGUI()
     {
         string prompt = CurrentPrompt;
         if (string.IsNullOrEmpty(prompt)) {
