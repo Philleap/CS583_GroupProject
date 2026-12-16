@@ -9,6 +9,7 @@ public class PlayerInteractor : MonoBehaviour
     [SerializeField] private Key throwKey = Key.None; 
     private Interactable current;
     
+    // Start is called once before the first execution of Update after the MonoBehaviour is created
     void Start()
     {
         if (playerCamera == null) playerCamera = Camera.main;
@@ -24,12 +25,12 @@ public class PlayerInteractor : MonoBehaviour
     private bool IsPaused => Time.timeScale == 0f;
     void Update()
     {
-        if (Carryable.Held != null)
+        if (IsPaused || playerCamera == null)
         {
             current = null;
             return;
         }
-          if (Carryable.Held != null)
+        if (Carryable.Held != null)
             {
                 current = null;
                 if (WasPressed(interactKey))
@@ -56,6 +57,7 @@ public class PlayerInteractor : MonoBehaviour
             if (hit.collider.transform.IsChildOf(transform)) continue;
 
             current = hit.collider.GetComponentInParent<Interactable>();
+            return;
     }
     }
     private static bool WasPressed(Key key)
@@ -64,5 +66,16 @@ public class PlayerInteractor : MonoBehaviour
             && Keyboard.current != null
             && Keyboard.current[key].wasPressedThisFrame;
     }
+    public string CurrentPrompt => enabled && current != null ? current.GetPrompt(interactKey.ToString()) : null;
 
+     private void OnGUI()
+    {
+        string prompt = CurrentPrompt;
+        if (string.IsNullOrEmpty(prompt)) {
+        return;
+    }
+        var style = new GUIStyle(GUI.skin.label) { fontSize = 22, alignment = TextAnchor.MiddleCenter };
+        GUI.Label(new Rect(0, Screen.height * 0.6f, Screen.width, 40), prompt, style);
+    }
 }
+
