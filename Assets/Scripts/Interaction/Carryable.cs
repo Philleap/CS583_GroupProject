@@ -1,7 +1,6 @@
 using UnityEngine;
-using UnityEngine.InputSystem;
 
-
+[RequireComponent(typeof(Rigidbody))]   
 public class Carryable : MonoBehaviour, Interactable
 {
     public static Carryable Held { get; private set; }
@@ -41,6 +40,7 @@ public class Carryable : MonoBehaviour, Interactable
 
         player = interactor.transform;
         playerCollider = interactor.GetComponent<Collider>(); 
+        cam = Camera.main;
 
         savedUseGravity = rb.useGravity;
         savedIsKinematic = rb.isKinematic;
