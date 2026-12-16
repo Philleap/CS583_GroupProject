@@ -27,7 +27,7 @@ public class Door : MonoBehaviour, Interactable
     public string GetPrompt(string keyName)
     {
         if (isLocked) return "Locked";
-        return isOpen ? $"Press {keyName} to close" : "Press {keyName} to open";
+        return isOpen ? $"Press {keyName} to close" : $"Press {keyName} to open";
     }
 
     public void Interact(GameObject interactor)
