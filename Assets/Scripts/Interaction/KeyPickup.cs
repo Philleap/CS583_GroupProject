@@ -2,8 +2,8 @@ using UnityEngine;
 
 public class KeyPickup : MonoBehaviour, Interactable
 {
-    [SerializeField] private string keyId = "RedKeycard";        // must match a door's Required Key Id
-    [SerializeField] private string displayName = "Red Keycard";  // shown in the prompt
+    [SerializeField] private string keyId = "RedKeycard";       
+    [SerializeField] private string displayName = "Red Keycard";  
 
     public string GetPrompt(string keyName) => $"Press {keyName} to pick up {displayName}";
 

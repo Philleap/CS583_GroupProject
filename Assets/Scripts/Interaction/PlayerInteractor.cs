@@ -13,7 +13,6 @@ public class PlayerInteractor : MonoBehaviour
     
     public static PlayerInteractor Instance { get; private set; }
 
-    // The HUD can listen to these to show/hide key icons
     public event Action<string> KeyAdded;
     public event Action<string> KeyRemoved;
 
