@@ -79,6 +79,44 @@ namespace Omission.EditorTools
             so.ApplyModifiedProperties();
             PrefabUtility.RecordPrefabInstancePropertyModifications(obj);
         }
+        
+        /// <summary>
+        /// Ensures the specified gameplay component is disabled on player death.
+        /// Setup adds missing entries; validation reports them.
+        /// </summary>
+        private static void EnsureDisabledOnDeath(
+            PlayerHealth health,
+            Behaviour component,
+            bool setup)
+        {
+            var so = new SerializedObject(health);
+            var entries = so.FindProperty("disableOnDeath");
+
+            if (entries == null || !entries.isArray)
+                throw new InvalidOperationException("Missing disableOnDeath array.");
+
+            for (int i = 0; i < entries.arraySize; i++)
+            {
+                if (entries.GetArrayElementAtIndex(i).objectReferenceValue == component)
+                    return;
+            }
+
+            if (!setup)
+            {
+                throw new InvalidOperationException(
+                    component.GetType().Name + " is missing from disableOnDeath."
+                );
+            }
+
+            Undo.RecordObject(health, "Configure death handling");
+
+            int index = entries.arraySize;
+            entries.arraySize++;
+            entries.GetArrayElementAtIndex(index).objectReferenceValue = component;
+
+            so.ApplyModifiedProperties();
+            PrefabUtility.RecordPrefabInstancePropertyModifications(health);
+        }
 
         private static void Run(bool setup, bool includeUI)
         {
@@ -116,8 +154,19 @@ namespace Omission.EditorTools
                 var follow = One(virtualCameras.Where(c => c.name == "PlayerFollowCamera").ToArray(), "follow camera");
                 var aim = One(virtualCameras.Where(c => c.name == "PlayerAimCamera").ToArray(), "aim camera");
                 var movement = Required<PlayerMovementController>(player);
-                Required<PlayerHealth>(player);
+                var health = Required<PlayerHealth>(player);
                 Required<PlayerStamina>(player);
+
+                var interactor = player.GetComponent<PlayerInteractor>();
+
+                if (!interactor && setup)
+                    interactor = Undo.AddComponent<PlayerInteractor>(player);
+
+                if (!interactor)
+                    throw new InvalidOperationException("Missing PlayerInteractor on " + player.name);
+
+                EnsureDisabledOnDeath(health, interactor, setup);
+                
                 Required<CharacterController>(player);
                 Required<UnityEngine.InputSystem.PlayerInput>(player);
                 Required<PlayerAimMovement>(player);
@@ -133,6 +182,7 @@ namespace Omission.EditorTools
                 var switcher = Required<PlayerAimCameraController>(player);
                 Reference(combat, "aimCamera", camera, setup);
                 Reference(alignment, "aimCamera", camera, setup);
+                Reference(interactor, "playerCamera", camera, setup);
                 Reference(switcher, "followCamera", follow, setup);
                 Reference(switcher, "aimCamera", aim, setup);
                 Reference(follow, "Target.TrackingTarget", target.transform, setup);
