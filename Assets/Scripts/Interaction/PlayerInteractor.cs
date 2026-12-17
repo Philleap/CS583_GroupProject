@@ -19,12 +19,16 @@ public class PlayerInteractor : MonoBehaviour
     private readonly HashSet<string> keys = new HashSet<string>();
     public IReadOnlyCollection<string> Keys => keys;
 
-    public bool HasKey(string keyId) => !string.IsNullOrEmpty(keyId) && keys.Contains(keyId);
+    public bool HasKey(string keyId) =>
+        !string.IsNullOrWhiteSpace(keyId) && keys.Contains(keyId);
 
     public void AddKey(string keyId)
     {
-        if (string.IsNullOrEmpty(keyId)) return;
-        if (keys.Add(keyId)) KeyAdded?.Invoke(keyId);
+        if (string.IsNullOrWhiteSpace(keyId))
+            return;
+
+        if (keys.Add(keyId))
+            KeyAdded?.Invoke(keyId);
     }
 
     public void RemoveKey(string keyId)
