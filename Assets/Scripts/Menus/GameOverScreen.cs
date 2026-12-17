@@ -5,6 +5,8 @@ public class GameOverScreen : MonoBehaviour
 {
     [SerializeField]
     private GameObject gameOverMenu;
+    [SerializeField]
+    private Behaviour[] disabledGameplayInputs;
     private PlayerHealth playerHealth;
     private PauseScreen pauseScreen;
     private bool isLoading = false;
@@ -75,6 +77,17 @@ public class GameOverScreen : MonoBehaviour
         if (pauseScreen != null && PauseScreen.GameIsPaused)
         {
             pauseScreen.Resume();
+        }
+
+        if (disabledGameplayInputs != null)
+        {
+            foreach (Behaviour component in disabledGameplayInputs)
+            {
+                if (component != null)
+                {
+                    component.enabled = false;
+                }
+            }
         }
 
         gameOverMenu.SetActive(true);

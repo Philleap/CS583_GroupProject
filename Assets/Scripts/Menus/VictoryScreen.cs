@@ -63,13 +63,13 @@ public class VictoryScreen : MonoBehaviour
     }
 
     //For testing purposes; uncomment and press the left Ctrl key to activate the victory screen manually.
-    //private void Update()
-    //{
-    //    if (Keyboard.current?.leftCtrlKey.wasPressedThisFrame == true)
-    //    {
-    //        ShowVictory();
-    //    }
-    //}
+    private void Update()
+    {
+        if (Keyboard.current?.leftCtrlKey.wasPressedThisFrame == true)
+        {
+            ShowVictory();
+        }
+    }
 
     //Show victory screen while freezing game and halting player inputs
     public void ShowVictory()
@@ -100,6 +100,11 @@ public class VictoryScreen : MonoBehaviour
         if (playerMovementController != null)
         {
             playerMovementController.LockCameraPosition = true;
+        }
+
+        if (playerInput != null)
+        {
+            playerInput.DeactivateInput();
         }
 
         if(disabledGameplayInputs != null)
