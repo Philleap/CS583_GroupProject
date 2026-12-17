@@ -11,7 +11,7 @@ public class MainMenu : MonoBehaviour
 
     public void PlayGame()
     {
-        SceneManager.LoadSceneAsync("Playground");
+        SceneManager.LoadSceneAsync("FirstChapter");
         Cursor.lockState = CursorLockMode.Locked;
         Cursor.visible = false;
     }
