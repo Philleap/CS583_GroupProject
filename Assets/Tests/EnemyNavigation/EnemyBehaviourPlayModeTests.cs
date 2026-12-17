@@ -19,6 +19,7 @@ public class EnemyBehaviourPlayModeTests
     private const float frameStep = 1f / 60f;
     private static readonly Vector3 parkedPlayerPosition = new Vector3(0f, -500f, 0f);
 
+    private readonly EnemyTestTiming timing = new EnemyTestTiming();
     private MonoBehaviour enemyAI;
     private Component pathfinding;
     private Component perception;
@@ -34,8 +35,7 @@ public class EnemyBehaviourPlayModeTests
     [UnitySetUp]
     public IEnumerator setUp()
     {
-        LogAssert.ignoreFailingMessages = true;
-        Time.captureDeltaTime = frameStep;
+        timing.Begin();
 #if UNITY_EDITOR
         yield return EditorSceneManager.LoadSceneAsyncInPlayMode(scenePath, new LoadSceneParameters(LoadSceneMode.Single));
 #else
@@ -85,7 +85,7 @@ public class EnemyBehaviourPlayModeTests
     [UnityTearDown]
     public IEnumerator tearDown()
     {
-        Time.captureDeltaTime = 0f;
+        timing.Restore();
         yield return null;
     }
 
@@ -166,6 +166,7 @@ public class EnemyBehaviourPlayModeTests
     [UnityTest]
     public IEnumerator enemy_followsPatrolRoute_waitsAtEachPoint_andLoops()
     {
+        timing.BeginTraversal();
         var failures = new List<string>();
         float patrolSpeed = field<float>(pathfinding, "patrolSpeed");
         float waitTime = field<float>(pathfinding, "patrolWaitTime");
@@ -177,6 +178,7 @@ public class EnemyBehaviourPlayModeTests
         for (float t = 0f; t < 240f && visits.Count <= patrolPoints.Length; t += Time.deltaTime)
         {
             yield return null;
+            timing.CheckProgress("patrol visits", visits.Count);
             if (state() != "Patrol") { failures.Add("left Patrol with no player around: " + state()); break; }
 
             float v = planarSpeed();
@@ -194,6 +196,9 @@ public class EnemyBehaviourPlayModeTests
             }
         }
 
+        if (visits.Count <= patrolPoints.Length)
+            failures.Add($"Patrol incomplete at {feet()}, remaining={enemyAgent.remainingDistance:F2}, {timing.Elapsed}");
+
         string order = string.Join(" -> ", visits.Select(i => (i + 1).ToString()));
         int[] expected = Enumerable.Range(0, patrolPoints.Length + 1).Select(i => i % patrolPoints.Length).ToArray();
         if (!visits.Take(expected.Length).SequenceEqual(expected))
@@ -210,6 +215,7 @@ public class EnemyBehaviourPlayModeTests
     [UnityTest]
     public IEnumerator enemy_cannotSeePlayerAtSpawn_fromSpawnOrPatrolRoute()
     {
+        timing.BeginTraversal();
         var failures = new List<string>();
         float sightRange = field<float>(perception, "sightRange");
         Vector3 playerChest = chestAt(playerSpawn);
@@ -246,10 +252,11 @@ public class EnemyBehaviourPlayModeTests
         for (float t = 0f; t < 240f && advances <= patrolPoints.Length; t += Time.deltaTime)
         {
             yield return null;
+            timing.CheckProgress("patrol advances", advances);
             if (state() != "Patrol") { failures.Add("noticed the player at spawn (state " + state() + ") at " + feet().ToString("F1")); break; }
             if (field<int>(pathfinding, "currentPatrolIndex") != lastIndex) { lastIndex = field<int>(pathfinding, "currentPatrolIndex"); advances++; }
         }
-        if (advances <= patrolPoints.Length) failures.Add("patrol loop not completed (" + advances + " advances)");
+        if (advances <= patrolPoints.Length) failures.Add("patrol loop not completed (" + advances + " advances), " + timing.Elapsed);
 
         Debug.Log("[BehaviourTest] Player spawn hidden: " + samples + " eye samples along the patrol loop, " + advances + " patrol advances in play" + (failures.Count == 0 ? "" : ": " + string.Join("; ", failures.Distinct().Take(5))));
         Assert.IsEmpty(failures.Distinct(), string.Join("\n", failures.Distinct().Take(10)));
@@ -366,7 +373,7 @@ public class EnemyBehaviourPlayModeTests
         place(enemyFeet, seen.Value);
         field(attack, "chargeMaxRange", 0f);  // walk to the player rather than charging, so the chase can be followed
         playerTransform.position = seen.Value;
-        for (int i = 0; i < 20; i++) yield return null;
+        for (int i = 0; i < 20 && state() != "Pursuit"; i++) yield return null;
         Assert.AreEqual("Pursuit", state(), "Enemy did not start pursuing the visible player");
 
         // The player slips behind the wall; the enemy must head for where it last saw the player, not where it is now.
@@ -404,7 +411,8 @@ public class EnemyBehaviourPlayModeTests
         Assert.IsTrue(seen.HasValue, "No visible point found");
         place(start, seen.Value);
         playerTransform.position = seen.Value;
-        for (int i = 0; i < 10; i++) yield return null;
+        for (int i = 0; i < 10 && state() != "Pursuit"; i++) yield return null;
+        Assert.AreEqual("Pursuit", state(), "Player never detected before search. " + timing.Elapsed);
         playerTransform.position = parkedPlayerPosition;  // gone
 
         var failures = new List<string>();

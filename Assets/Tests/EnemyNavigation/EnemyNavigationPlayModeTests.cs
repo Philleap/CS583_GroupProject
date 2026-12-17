@@ -21,7 +21,6 @@ using UnityEditor.SceneManagement;
 public class EnemyNavigationPlayModeTests
 {
     private const string scenePath = "Assets/Scenes/FirstChapter.unity";
-    private const float frameStep = 1f / 60f;         // fixed simulated frame time (Time.captureDeltaTime)
     private const float stallSpeed = 0.2f;            // m/s
     private const float stallSeconds = 0.5f;          // slow for this long with path remaining = stall
     private const float bodyProbeRadius = 0.3f;       // agent radius is 0.5 and the NavMesh keeps it >= 0.5 from walls
@@ -35,6 +34,7 @@ public class EnemyNavigationPlayModeTests
     private static readonly string[] obstacleTestPrefixes =
         { "Wall_Window", "Furn_Chair", "Furn_Couch", "Furn_Table_1", "Furn_Table_2", "Cont_DisplayCase_2", "Cont_Locker", "Cont_Barrel_static", "Post_Wide", "Post_Thin" };
 
+    private readonly EnemyTestTiming timing = new EnemyTestTiming();
     private MonoBehaviour enemyAI;
     private Component pathfinding;
     private Component perception;
@@ -85,10 +85,9 @@ public class EnemyNavigationPlayModeTests
     [UnitySetUp]
     public IEnumerator setUp()
     {
-        LogAssert.ignoreFailingMessages = true; // other game systems may log in batch mode; errors are captured and reported
+        timing.Begin();
         loggedErrors.Clear();
         Application.logMessageReceived += onLogMessage;
-        Time.captureDeltaTime = frameStep;
 
 #if UNITY_EDITOR
         yield return EditorSceneManager.LoadSceneAsyncInPlayMode(scenePath, new LoadSceneParameters(LoadSceneMode.Single));
@@ -133,7 +132,7 @@ public class EnemyNavigationPlayModeTests
     public IEnumerator tearDown()
     {
         Application.logMessageReceived -= onLogMessage;
-        Time.captureDeltaTime = 0f;
+        timing.Restore();
         if (loggedErrors.Count > 0)
             Debug.Log("[NavTest] Errors logged by the game during this test (" + loggedErrors.Count + "):\n  " + string.Join("\n  ", loggedErrors.Distinct().Take(15)));
         yield return null;
@@ -175,6 +174,7 @@ public class EnemyNavigationPlayModeTests
     [UnityTest]
     public IEnumerator enemy_navigatesHallwayCornersAndIntersections()
     {
+        timing.BeginTraversal();
         List<(string label, Vector3 start, Vector3 goal, Vector3 via)> routes = buildIntersectionRoutes();
         Debug.Log("[NavTest] Intersection routes: " + routes.Count);
         Assert.GreaterOrEqual(routes.Count, 10, "Too few intersection routes found to be conclusive");
@@ -227,8 +227,11 @@ public class EnemyNavigationPlayModeTests
     [UnityTest]
     public IEnumerator enemy_doesNotPenetrateGeometry_onLevelTour()
     {
+        timing.BeginTraversal();
         var random = new System.Random(583);
-        List<Vector3> tilePoints = floorTiles.Values.Select(sampleNavMesh).Where(p => p.HasValue).Select(p => p.Value).ToList();
+        // A seed alone cannot fix scene object enumeration order across machines.
+        List<Vector3> tilePoints = floorTiles.Values.OrderBy(p => p.x).ThenBy(p => p.z)
+            .Select(sampleNavMesh).Where(p => p.HasValue).Select(p => p.Value).ToList();
         Assert.GreaterOrEqual(tilePoints.Count, 20, "Too few floor tiles on the NavMesh");
 
         var failures = new List<string>();
@@ -258,6 +261,7 @@ public class EnemyNavigationPlayModeTests
     [UnityTest]
     public IEnumerator enemy_navigatesAroundFurnitureAndWindowWalls()
     {
+        timing.BeginTraversal();
         var failures = new List<string>();
         var path = new NavMeshPath();
         int routes = 0, skipped = 0;
@@ -329,6 +333,7 @@ public class EnemyNavigationPlayModeTests
             enemyAI.enabled = true;
             for (int wait = 0; wait < 300 && field<object>(enemyAI, "currentState").ToString() == "Attack"; wait++)
                 yield return null;
+            Assert.AreNotEqual("Attack", field<object>(enemyAI, "currentState").ToString(), "Previous attack never finished. " + timing.Elapsed);
             FieldInfo stateField = enemyAI.GetType().GetField("currentState", BindingFlags.Instance | BindingFlags.NonPublic);
             stateField.SetValue(enemyAI, Enum.Parse(stateField.FieldType, "Patrol"));
             attack.GetType().GetField("chargeMaxRange", BindingFlags.Instance | BindingFlags.NonPublic).SetValue(attack, 0f);
@@ -398,7 +403,7 @@ public class EnemyNavigationPlayModeTests
         if (heading.sqrMagnitude > 0.01f)
             enemyAI.transform.rotation = Quaternion.LookRotation(heading.normalized);
 
-        enemyAgent.SetDestination(goal);
+        Assert.IsTrue(enemyAgent.SetDestination(goal), "Destination rejected for " + result.label);
         yield return null;
         result.previousFeet = feetPosition();
 
@@ -410,6 +415,7 @@ public class EnemyNavigationPlayModeTests
         {
             yield return null;
             result.time += Time.deltaTime;
+            timing.CheckProgress(result.label, result.frames);
             checkFrame(result);
 
             if (!enemyAgent.pathPending && enemyAgent.remainingDistance <= enemyAgent.stoppingDistance + 0.15f &&
@@ -422,7 +428,7 @@ public class EnemyNavigationPlayModeTests
 
         if (!result.arrived)
             result.addIssue("arrive", string.Format("did not arrive within {0:F1}s (remaining {1:F2}m, status {2}, at {3})",
-                timeout, enemyAgent.remainingDistance, enemyAgent.pathStatus, feetPosition().ToString("F2")));
+                timeout, enemyAgent.remainingDistance, enemyAgent.pathStatus, feetPosition().ToString("F2")) + ", " + timing.Elapsed);
     }
 
     private void checkFrame(RunResult result)
@@ -431,7 +437,7 @@ public class EnemyNavigationPlayModeTests
         Vector3 feet = feetPosition();
         float speed = enemyAgent.velocity.magnitude;
         result.distance += flatDistance(feet, result.previousFeet);
-        if (result.frames % 6 == 0) result.trail.Add(feet);
+        result.trail.Add(feet);
 
         if (enemyAgent.obstacleAvoidanceType != ObstacleAvoidanceType.HighQualityObstacleAvoidance)
             result.addIssue("avoidance", "avoidance is " + enemyAgent.obstacleAvoidanceType + " (expected HighQualityObstacleAvoidance)");
