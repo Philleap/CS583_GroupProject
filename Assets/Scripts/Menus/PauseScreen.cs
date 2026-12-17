@@ -8,6 +8,8 @@ public class PauseScreen: MonoBehaviour
     public static bool GameIsPaused = false;
     [SerializeField]
     private GameObject pauseMenuUI;
+    [SerializeField]
+    private Key pauseKey = Key.Escape;
     private PlayerMovementController movementController;
     private PlayerInput playerInputs;
     private PlayerHealth playerHealth;
@@ -63,7 +65,7 @@ public class PauseScreen: MonoBehaviour
     
     private void Update()
     {
-        if (Keyboard.current?.capsLockKey.wasPressedThisFrame == true)
+        if (pauseKey != Key.None && Keyboard.current != null && Keyboard.current[pauseKey].wasPressedThisFrame)
         {
             if (GameIsPaused == false)
             {
@@ -86,6 +88,10 @@ public class PauseScreen: MonoBehaviour
         if(referencesReady == false)
         {
             Debug.LogWarning("One or more references are currently missing; failed to pause game.");
+            return;
+        }
+        if (playerHealth.IsDead == true || VictoryScreen.IsShown == true)
+        {
             return;
         }
 
