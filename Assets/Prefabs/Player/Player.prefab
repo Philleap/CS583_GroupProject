@@ -1030,6 +1030,7 @@ GameObject:
   - component: {fileID: 6797824830776085484}
   - component: {fileID: 5685101830470896037}
   - component: {fileID: 5077882718715355578}
+  - component: {fileID: 4759468215408432036}
   m_Layer: 8
   m_Name: Player
   m_TagString: Player
@@ -1313,6 +1314,7 @@ MonoBehaviour:
   disableOnDeath:
   - {fileID: 981299620976098017}
   - {fileID: 1330167934164046445}
+  - {fileID: 4759468215408432036}
 --- !u!114 &5251502576153855109
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -1465,6 +1467,25 @@ MonoBehaviour:
   maximumCorrection: 45
   muzzleForwardAxis: {x: 0, y: 0, z: 1}
   drawDebugRays: 0
+--- !u!114 &4759468215408432036
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3120672869635886699}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 60982e807549c3146b9351b80fdc9dc7, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::PlayerInteractor
+  playerCamera: {fileID: 0}
+  interactDistance: 3
+  interactMask:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  interactKey: 20
+  throwKey: 0
 --- !u!1 &3297427232306835786
 GameObject:
   m_ObjectHideFlags: 0
