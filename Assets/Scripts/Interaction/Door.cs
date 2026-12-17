@@ -6,7 +6,7 @@ public class Door : MonoBehaviour, Interactable
    [SerializeField]  private float openAngle = 90f;      
    [SerializeField] private float speed = 180f;          
    [SerializeField] private bool openAwayFromPlayer = true;
-   [SerializeField] private bool isLocked = false;
+   [SerializeField] private KeyLock doorLock = new KeyLock();
 
     private bool isOpen;
     private Quaternion closedRotation;
@@ -26,13 +26,14 @@ public class Door : MonoBehaviour, Interactable
 
     public string GetPrompt(string keyName)
     {
-        if (isLocked) return "Locked";
+        string lockPrompt = doorLock.GetPrompt(keyName);
+        if (lockPrompt != null) return lockPrompt;
         return isOpen ? $"Press {keyName} to close" : $"Press {keyName} to open";
     }
 
     public void Interact(GameObject interactor)
     {
-        if (isLocked) return;
+        if (!doorLock.TryUnlock(interactor)) return;
 
         isOpen = !isOpen;
 
@@ -55,5 +56,7 @@ public class Door : MonoBehaviour, Interactable
     }
 
     // Other scripts (switches, triggers) can call this to lock/unlock the door
-    public void SetLocked(bool locked) => isLocked = locked;
+    public void SetLocked(bool locked) => doorLock.isLocked = locked;
+    public bool IsLocked => doorLock.isLocked;
+    
 }

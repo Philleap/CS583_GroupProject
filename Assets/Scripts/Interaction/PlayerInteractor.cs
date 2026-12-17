@@ -1,3 +1,5 @@
+using System;
+using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.InputSystem;
 public class PlayerInteractor : MonoBehaviour
@@ -9,6 +11,39 @@ public class PlayerInteractor : MonoBehaviour
     [SerializeField] private Key throwKey = Key.None; 
     private Interactable current;
     
+    public static PlayerInteractor Instance { get; private set; }
+
+    // The HUD can listen to these to show/hide key icons
+    public event Action<string> KeyAdded;
+    public event Action<string> KeyRemoved;
+
+    private readonly HashSet<string> keys = new HashSet<string>();
+    public IReadOnlyCollection<string> Keys => keys;
+
+    public bool HasKey(string keyId) => !string.IsNullOrEmpty(keyId) && keys.Contains(keyId);
+
+    public void AddKey(string keyId)
+    {
+        if (string.IsNullOrEmpty(keyId)) return;
+        if (keys.Add(keyId)) KeyAdded?.Invoke(keyId);
+    }
+
+    public void RemoveKey(string keyId)
+    {
+        if (keys.Remove(keyId)) KeyRemoved?.Invoke(keyId);
+    }
+
+    private void Awake()
+    {
+        if (Instance != null && Instance != this)
+            Debug.LogWarning("More than one PlayerInteractor in the scene.");
+        Instance = this;
+    }
+
+    private void OnDestroy()
+    {
+        if (Instance == this) Instance = null;
+    }
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     void Start()
     {
