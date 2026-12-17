@@ -20,11 +20,11 @@ public class EnemyAnimationPlayModeTests
 {
     private const string scenePath = "Assets/Scenes/FirstChapter.unity";
     private const string prefabPath = "Assets/Prefabs/Enemy/Enemy.prefab";
-    private const float frameStep = 1f / 60f;
     private const float playerWalkSpeed = 2f;
     private static readonly Vector3 parkedPlayerPosition = new Vector3(0f, -500f, 0f);
     private static readonly string[] actionStates = { "ChargeWindup", "ChargeExecution", "ChargeRecovery", "ClawSlash", "Hit", "Stagger", "Death" };
 
+    private readonly EnemyTestTiming timing = new EnemyTestTiming();
     private MonoBehaviour enemyAI;
     private Component pathfinding;
     private Component perception;
@@ -42,10 +42,9 @@ public class EnemyAnimationPlayModeTests
     [UnitySetUp]
     public IEnumerator setUp()
     {
-        LogAssert.ignoreFailingMessages = true;
+        timing.Begin();
         loggedErrors.Clear();
         Application.logMessageReceived += onLogMessage;
-        Time.captureDeltaTime = frameStep;
 
 #if UNITY_EDITOR
         yield return EditorSceneManager.LoadSceneAsyncInPlayMode(scenePath, new LoadSceneParameters(LoadSceneMode.Single));
@@ -97,7 +96,7 @@ public class EnemyAnimationPlayModeTests
     public IEnumerator tearDown()
     {
         Application.logMessageReceived -= onLogMessage;
-        Time.captureDeltaTime = 0f;
+        timing.Restore();
         yield return null;
     }
 
@@ -428,7 +427,13 @@ public class EnemyAnimationPlayModeTests
             }
         }
         enemyAgent.SetDestination(goal);
-        for (int i = 0; i < 60; i++) yield return null;
+        for (int i = 0; i < 60; i++)
+        {
+            yield return null;
+            if (!enemyAgent.pathPending && planarSpeed() >= 0.5f && inState("Locomotion") && !enemyAnimator.IsInTransition(0))
+                yield break;
+        }
+        Assert.Fail("Enemy never reached moving locomotion. " + timing.Elapsed);
     }
 
     private IEnumerator expectAction(List<string> failures, string method, string state, float timeout)
