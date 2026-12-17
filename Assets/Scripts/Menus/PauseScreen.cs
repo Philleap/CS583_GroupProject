@@ -65,7 +65,7 @@ public class PauseScreen: MonoBehaviour
     
     private void Update()
     {
-        if (Keyboard.current != null && Keyboard.current[pauseKey].wasPressedThisFrame)
+        if (pauseKey != Key.None && Keyboard.current != null && Keyboard.current[pauseKey].wasPressedThisFrame)
         {
             if (GameIsPaused == false)
             {
