@@ -88,7 +88,7 @@ public class PauseScreen: MonoBehaviour
             Debug.LogWarning("One or more references are currently missing; failed to pause game.");
             return;
         }
-        if (playerHealth.IsDead == true)
+        if (playerHealth.IsDead == true || VictoryScreen.IsShown == true)
         {
             return;
         }

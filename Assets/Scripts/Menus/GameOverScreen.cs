@@ -67,6 +67,11 @@ public class GameOverScreen : MonoBehaviour
     //Displays the game over screen
     private void DisplayGameOver()
     {
+        if (VictoryScreen.IsShown == true)
+        {
+            return;
+        }
+
         if (pauseScreen != null && PauseScreen.GameIsPaused)
         {
             pauseScreen.Resume();
