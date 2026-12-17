@@ -48,8 +48,13 @@ public class Enemy_Attack : MonoBehaviour
     // The AI only requests an attack on a visible target.
     public bool TryStartAttack()
     {
-        if (IsAttacking || perception.PlayerTransform == null)
+        if (IsAttacking ||
+            perception.PlayerTransform == null ||
+            perception.PlayerHealth == null ||
+            perception.PlayerHealth.IsDead)
+        {
             return false;
+        }
 
         Vector3 direction = perception.PlayerTransform.position - transform.position;
         direction.y = 0f;
@@ -96,6 +101,14 @@ public class Enemy_Attack : MonoBehaviour
     {
         if (!IsAttacking)
             return;
+        
+        if (perception.PlayerTransform == null ||
+            perception.PlayerHealth == null ||
+            perception.PlayerHealth.IsDead)
+        {
+            CancelAttack();
+            return;
+        }
 
         attackTimer += Time.deltaTime;
 
@@ -149,6 +162,27 @@ public class Enemy_Attack : MonoBehaviour
         if (attackTimer >= chargeFinishTime + chargeRecoveryTime)
             finishAttack();
     }
+    
+    /// <summary>
+    /// Cancels the current attack and clears its runtime state.
+    /// </summary>
+    public void CancelAttack()
+    {
+        IsAttacking = false;
+        isChargeAttack = false;
+        hasDealtDamage = false;
+        chargeStarted = false;
+        chargeFinished = false;
+
+        attackTimer = 0f;
+        chargeFinishTime = 0f;
+
+        if (pathfinding != null && pathfinding.IsOnNavMesh)
+            pathfinding.Stop();
+
+        if (enemyAnimation != null)
+            enemyAnimation.EndCharge();
+    }
 
     void finishAttack()
     {
@@ -175,8 +209,12 @@ public class Enemy_Attack : MonoBehaviour
 
     bool tryDamagePlayer(float damage)
     {
-        if (perception.PlayerHealth == null || perception.PlayerTransform == null)
+        if (perception.PlayerHealth == null ||
+            perception.PlayerTransform == null ||
+            perception.PlayerHealth.IsDead)
+        {
             return false;
+        }
 
         Vector3 toPlayer = perception.PlayerTransform.position - transform.position;
         toPlayer.y = 0f;

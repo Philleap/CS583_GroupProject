@@ -34,6 +34,10 @@ public class Enemy_Animation : MonoBehaviour
     private bool isHoldingPosition;
 
     public bool IsDead { get; private set; }
+    
+    private bool HasValidAnimator =>
+        enemyAnimator != null &&
+        enemyAnimator.runtimeAnimatorController != null;
 
     private void Awake()
     {
@@ -56,46 +60,62 @@ public class Enemy_Animation : MonoBehaviour
 
     public void BeginCharge()
     {
-        if (IsDead) return;
+        if (IsDead || !HasValidAnimator)
+            return;
         enemyAnimator.SetBool(chargingHash, true);
         enemyAnimator.SetTrigger(chargeWindupHash);
     }
 
     public void EndCharge()
     {
+        if (!HasValidAnimator)
+            return;
+
         enemyAnimator.SetBool(chargingHash, false);
     }
 
     public void PlayClawSlash()
     {
-        if (IsDead) return;
+        if (IsDead || !HasValidAnimator)
+            return;
         enemyAnimator.SetTrigger(clawSlashHash);
     }
 
     public void PlayHit()
     {
-        if (IsDead) return;
+        if (IsDead || !HasValidAnimator)
+            return;
         enemyAnimator.SetBool(chargingHash, false);
         enemyAnimator.SetTrigger(hitHash);
     }
 
     public void PlayStagger()
     {
-        if (IsDead) return;
+        if (IsDead || !HasValidAnimator)
+            return;
         enemyAnimator.SetBool(chargingHash, false);
         enemyAnimator.SetTrigger(staggerHash);
     }
 
     public void PlayDeath()
     {
-        if (IsDead) return;
+        if (IsDead)
+            return;
+
         IsDead = true;
-        enemyAnimator.SetBool(chargingHash, false);
-        enemyAnimator.ResetTrigger(chargeWindupHash);
-        enemyAnimator.ResetTrigger(clawSlashHash);
-        enemyAnimator.ResetTrigger(hitHash);
-        enemyAnimator.ResetTrigger(staggerHash);
-        enemyAnimator.SetBool(deadHash, true);
+
+        if (HasValidAnimator)
+        {
+            enemyAnimator.SetBool(chargingHash, false);
+
+            enemyAnimator.ResetTrigger(chargeWindupHash);
+            enemyAnimator.ResetTrigger(clawSlashHash);
+            enemyAnimator.ResetTrigger(hitHash);
+            enemyAnimator.ResetTrigger(staggerHash);
+
+            enemyAnimator.SetBool(deadHash, true);
+        }
+
         holdPosition(true);
     }
 

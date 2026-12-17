@@ -47,6 +47,7 @@ GameObject:
   - component: {fileID: 5204001800341158802}
   - component: {fileID: 5204001800341158803}
   - component: {fileID: 5184938848392377042}
+  - component: {fileID: 6076046304989070254}
   m_Layer: 0
   m_Name: Enemy
   m_TagString: Untagged
@@ -156,7 +157,7 @@ MonoBehaviour:
   fieldOfView: 90
   sightBlockingLayers:
     serializedVersion: 2
-    m_Bits: 4294967291
+    m_Bits: 51
   showSightRay: 1
 --- !u!114 &5204001800341158802
 MonoBehaviour:
@@ -213,6 +214,20 @@ MonoBehaviour:
   pursuitAnimationSpeed: 3
   speedDampTime: 0.05
   holdPositionDuringActions: 1
+--- !u!114 &6076046304989070254
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6858226634278302245}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b99a823b7b2ab47bfaa0f71f18175be2, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Omission.Enemy.EnemyHealth
+  maxHealth: 100
+  currentHealth: 0
 --- !u!1001 &1637210030707629478
 PrefabInstance:
   m_ObjectHideFlags: 0
