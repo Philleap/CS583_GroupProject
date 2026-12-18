@@ -1,0 +1,93 @@
+OMISSION ACADEMIC USE LICENSE (OAUL)
+Version 1.0 — December 2026
+
+Copyright © 2026 Omission Development Team. All rights reserved.
+
+1. COPYRIGHT HOLDERS
+
+Lip Nguyen
+Keith Macario
+Austin Friesen
+Tanuj Thummala
+Tri Pham
+
+2. SCOPE
+
+This license governs the original source code, documentation,
+level designs, gameplay systems, and other original contributions
+to the Omission project, to the extent that the copyright holders
+possess the rights to license them.
+
+Third-party materials remain governed by their respective licenses.
+
+3. LIMITED PERMISSION
+
+Permission is granted, without charge, to access, inspect, download,
+and execute the covered materials exclusively for:
+
+(a) Personal, non-commercial evaluation.
+(b) Academic assessment and demonstration.
+(c) Educational study and private technical analysis.
+
+No ownership rights are transferred under this license.
+
+4. RESTRICTIONS
+
+Except as expressly permitted by this license, applicable law,
+or prior written authorization from the relevant copyright holders,
+no person or entity may:
+
+(a) Use the covered materials for commercial purposes.
+(b) Modify, adapt, or create derivative works.
+(c) Redistribute, republish, or sublicense the covered materials.
+(d) Incorporate the covered materials into another project or product.
+(e) Sell, rent, license, or otherwise commercially exploit the materials.
+(f) Remove or alter copyright, licensing, or attribution notices.
+(g) Use the project name, branding, or contributors' identities
+    to imply sponsorship, affiliation, or endorsement.
+
+Nothing in this license restricts rights that cannot lawfully be
+excluded or rights separately granted under applicable platform terms.
+
+5. THIRD-PARTY MATERIALS
+
+This license does not supersede, modify, or restrict permissions
+granted under the original licenses of third-party materials.
+
+Users are independently responsible for complying with applicable
+third-party licensing requirements.
+
+6. RESERVATION OF RIGHTS
+
+All rights not expressly granted under this license are reserved
+by their respective copyright holders.
+
+Public availability of the project repository does not constitute
+a dedication to the public domain or a grant of open-source
+licensing rights.
+
+7. TERMINATION
+
+Permissions granted under this license terminate automatically
+upon violation of its terms, to the extent permitted by applicable law.
+
+8. DISCLAIMER OF WARRANTY
+
+THE COVERED MATERIALS ARE PROVIDED "AS IS", WITHOUT WARRANTY OF
+ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO
+WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE,
+AND NON-INFRINGEMENT.
+
+9. LIMITATION OF LIABILITY
+
+TO THE MAXIMUM EXTENT PERMITTED BY APPLICABLE LAW, THE COPYRIGHT
+HOLDERS SHALL NOT BE LIABLE FOR ANY CLAIM, DAMAGES, OR OTHER
+LIABILITY ARISING FROM THE USE OF, OR INABILITY TO USE, THE
+COVERED MATERIALS.
+
+10. LICENSING CLASSIFICATION
+
+Omission is a proprietary, source-available academic project.
+It is not distributed under an open-source license.
+
+All rights reserved.

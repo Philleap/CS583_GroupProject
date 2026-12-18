@@ -292,3 +292,19 @@ Assets identified as CC0 are provided under the
 
 Third-party assets are not relicensed by their inclusion in this
 project.
+
+## Project License
+
+Copyright © 2026 Omission Development Team. All rights reserved.
+
+Omission is distributed under the
+[Omission Academic Use License (OAUL) v1.0](LICENSE),
+a proprietary, source-available license permitting limited
+personal and academic evaluation.
+
+Commercial use, modification, redistribution, and incorporation
+into other projects are prohibited except where expressly authorized
+or permitted by applicable law.
+
+Third-party assets and dependencies remain governed by their
+respective licenses.
